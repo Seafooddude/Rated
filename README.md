@@ -5,11 +5,10 @@ A rates receipt for every New Zealand council. Plain HTML, CSS and JavaScript, n
 ## Set up (once)
 
 1. Push everything in this folder, including the hidden `.github` folder, to a GitHub repository whose main branch is `main`. It can be private.
-2. In Cloudflare, create a **Pages** project connected to that repository, with:
-   - Framework preset: **None**
+2. In Cloudflare, go to **Workers & Pages**, create an application from that repository and name it `rated` (it must match `name` in `wrangler.jsonc`), with:
    - Build command: `node build.js`
-   - Build output directory: `dist`
-3. Add environment variables for Production: `RATED_SITE` (the full address, such as `https://rated.pages.dev` or your own domain) and `RATED_CONTACT_EMAIL`. After changing one, redeploy.
+   - Deploy command: `npx wrangler deploy`
+3. Add build variables: `RATED_SITE` (the site's full address) and `RATED_CONTACT_EMAIL`. After changing one, redeploy.
 4. In GitHub, **Actions → Check for new figures → Run workflow** to test that the download works.
 
 Leave Cloudflare Web Analytics off, or update the privacy page, which says there are no analytics.

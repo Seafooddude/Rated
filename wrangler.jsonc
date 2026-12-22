@@ -1,0 +1,9 @@
+// Tells Cloudflare Workers to serve the built site as plain files. There is no server code.
+{
+  "name": "rated",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

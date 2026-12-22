@@ -1,3 +1,5 @@
 dist/
 preview/
 tmp/
+.wrangler/
+node_modules/

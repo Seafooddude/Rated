@@ -1,0 +1,480 @@
+/* Rated – shared styles, from Taxed. Same black and cream paper, with a harbour-blue accent and
+   AA-contrast colours, ≥12.8px text, 44px touch targets and visible focus. */
+
+:root {
+  --black: #0a0a0a;
+  --white: #f5f0e8;
+  --cream: #ede8de;
+  --paper: #faf6ee;
+  --accent: #1d4f91;          /* buttons, links on light surfaces */
+  --accent-bright: #9cc4ff;   /* accent text on black */
+  --mid: #474747;          /* secondary text on light surfaces */
+  --light: #c4bdae;        /* secondary text on black */
+  --line: #b5b0a0;
+  --focus: #ffcc33;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+
+body {
+  background: var(--black);
+  color: var(--black);
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+/* Keyboard focus: dark inner ring + amber outer ring is visible on both black and cream */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--black);
+}
+summary:focus-visible { outline-offset: -3px; box-shadow: none; }
+#receipt:focus { outline: none; }
+
+.skip-link {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 2000;
+  background: var(--white); color: var(--black); padding: 0.75rem 1rem;
+  text-decoration: none; border: 2px solid var(--black);
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* ── Header ── */
+.site-header {
+  background: var(--black);
+  border-bottom: 3px solid var(--accent);
+  padding: 2.5rem 1.25rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.site-header::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(90,150,230,0.09) 60px, rgba(90,150,230,0.09) 61px);
+}
+.site-title {
+  display: inline-block; position: relative;
+  font-size: clamp(3.5rem, 12vw, 9rem);
+  color: #fff; letter-spacing: 0.08em; line-height: 0.9;
+  text-decoration: none; font-weight: 700;
+}
+.subtitle {
+  position: relative;
+  font-style: italic; font-size: 0.875rem; color: var(--light);
+  letter-spacing: 0.22em; text-transform: uppercase; margin-top: 0.85rem;
+}
+
+/* ── Layout ── */
+main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 2.5rem 1rem 3rem; background: var(--black); }
+.wrap { width: 100%; max-width: 520px; }
+.wrap-wide { width: 100%; max-width: 760px; }
+
+/* ── Input card ── */
+.input-card { background: var(--cream); border: 2px solid #2a2a2a; padding: 2rem 2.25rem; width: 100%; max-width: 520px; margin-bottom: 2.5rem; }
+.input-label, .toggle-legend {
+  display: block; font-size: 0.8125rem; letter-spacing: 0.14em; color: var(--mid);
+  text-transform: uppercase; margin-bottom: 0.5rem;
+}
+.toggle-legend { padding: 0; margin-bottom: 0.6rem; }
+fieldset { border: 0; min-width: 0; }
+
+.input-row { display: flex; align-items: stretch; margin-bottom: 0.75rem; }
+.currency-prefix { background: var(--black); color: var(--white); padding: 0 0.9rem; font-size: 1.1rem; letter-spacing: 0.08em; display: flex; align-items: center; }
+#rates {
+  flex: 1; min-width: 0; border: 2px solid var(--black); border-left: 0; background: var(--paper);
+  font: inherit; font-size: 1.125rem; padding: 0.8rem 0.9rem; border-radius: 0; color: var(--black);
+}
+#rates::placeholder { color: #6a6a6a; opacity: 1; }
+#rates:focus { background: #fff; }
+.select-dark, .select-light { font: inherit; font-size: 1rem; border-radius: 0; min-height: 44px; cursor: pointer; }
+.select-dark {
+  border: 2px solid var(--black); border-left: 0; background: var(--black); color: var(--white);
+  font-size: 0.8125rem; letter-spacing: 0.06em; padding: 0 0.5rem; text-transform: uppercase; flex-shrink: 0;
+}
+.select-light { border: 2px solid var(--black); background: var(--paper); color: var(--black); padding: 0.5rem 0.75rem; width: 100%; }
+
+.year-note { font-size: 0.8125rem; color: var(--mid); letter-spacing: 0.04em; margin-bottom: 1.25rem; }
+
+/* Four toggles: 4 across when there's room, an even 2×2 on a phone.
+   grid-auto-rows: 1fr keeps every button the same height whether its label
+   runs to one line or three, so the row never looks ragged. */
+.deduction-toggles { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 0.5rem; margin-bottom: 1rem; }
+.toggle-btn {
+  background: var(--paper); border: 2px solid #7d7868; color: var(--black);
+  font: inherit; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;
+  min-height: 44px; padding: 0.5rem; cursor: pointer; text-align: center; border-radius: 0;
+}
+.toggle-btn[aria-pressed="true"] { background: var(--black); border-color: var(--black); color: var(--white); }
+.toggle-btn:hover { border-color: var(--black); }
+
+.field-row { display: none; margin-bottom: 1rem; }
+.field-row.visible { display: block; }
+.field-row label { display: block; font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); margin-bottom: 0.4rem; }
+
+.notice { font-size: 0.875rem; line-height: 1.55; color: var(--black); background: var(--paper); border-left: 4px solid var(--accent); padding: 0.7rem 0.9rem; margin-bottom: 1rem; font-weight: 400; }
+.notice strong { font-weight: 700; }
+.notice a { color: var(--accent); }
+.notice[hidden] { display: none; }
+
+.generate-btn {
+  width: 100%; background: var(--accent); color: #fff; border: 0; font: inherit; font-size: 1.375rem;
+  letter-spacing: 0.12em; padding: 0.9rem; min-height: 52px; cursor: pointer; border-radius: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+.generate-btn:hover { background: #163d70; }
+.generate-btn:active { transform: scale(0.99); }
+
+.privacy-line { font-size: 0.875rem; line-height: 1.5; color: var(--black); margin-top: 1rem; font-weight: 400; }
+.privacy-line strong { font-weight: 700; }
+.privacy-line a { color: var(--accent); }
+
+/* ── Receipt ── */
+#receipt { background: var(--paper); width: 100%; max-width: 520px; border: 2px solid #2a2a2a; }
+#receipt[hidden] { display: none; }
+#receipt::before, #receipt::after { content: ''; display: block; height: 12px; background-color: var(--paper); background-size: 20px 12px; }
+#receipt::before {
+  background-image: radial-gradient(circle at 10px -1px, var(--black) 10px, transparent 10px), radial-gradient(circle at 30px -1px, var(--black) 10px, transparent 10px);
+  border-bottom: 1px dashed #aaa;
+}
+#receipt::after {
+  background-image: radial-gradient(circle at 10px 13px, var(--black) 10px, transparent 10px), radial-gradient(circle at 30px 13px, var(--black) 10px, transparent 10px);
+  border-top: 1px dashed #aaa;
+}
+.receipt-header { text-align: center; padding: 1.5rem 1.5rem 1rem; border-bottom: 1px dashed var(--line); }
+.receipt-org { font-size: 0.8125rem; letter-spacing: 0.3em; color: var(--mid); text-transform: uppercase; margin-bottom: 0.4rem; }
+.receipt-title { font-family: 'Times New Roman', Times, serif; font-size: 1.75rem; letter-spacing: 0.15em; color: var(--black); }
+.receipt-year { font-size: 0.8125rem; letter-spacing: 0.14em; color: var(--mid); margin-top: 0.3rem; }
+.receipt-body { padding: 1.25rem 1.5rem; font-family: 'Times New Roman', Times, serif; }
+
+.debt-block { background: var(--black); color: var(--white); padding: 1rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.875rem; font-family: Helvetica, Arial, sans-serif; }
+.debt-title { font-size: 0.8125rem; letter-spacing: 0.22em; color: var(--light); text-transform: uppercase; margin-bottom: 0.75rem; border-bottom: 1px solid #444; padding-bottom: 0.45rem; }
+.debt-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }
+.debt-row.highlight { color: var(--accent-bright); }
+
+.section-label-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.5rem; font-family: Helvetica, Arial, sans-serif; }
+.section-label { font-size: 0.8125rem; letter-spacing: 0.18em; color: var(--black); text-transform: uppercase; border-bottom: 1px dashed var(--line); padding-bottom: 0.45rem; flex: 1; }
+.period-select { border: 2px solid var(--black); background: var(--black); color: var(--white); font: inherit; font-size: 0.8125rem; letter-spacing: 0.08em; padding: 0 0.5rem; min-height: 44px; text-transform: uppercase; border-radius: 0; cursor: pointer; }
+
+/* spending rows (native <details>: keyboard + screen-reader friendly) */
+/* The row's own bottom rule carries the proportion: the dotted line runs the
+   full width as before, and an ink rule overlays it at the width of that
+   category's share of tax. The structure is the chart — no separate graphic. */
+.spending-row {
+  position: relative;
+  border-bottom: 1px dotted #a8a396;
+  font-family: Helvetica, Arial, sans-serif;
+}
+.spending-row::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -1px;
+  width: var(--share, 0%);
+  height: 2px;
+  background: var(--black);
+  transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.spending-row.is-largest::after { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .spending-row::after { transition: none; } }
+.spending-row > summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+  min-height: 48px; padding: 0.5rem 0.25rem; font-size: 0.9375rem;
+}
+.spending-row > summary::-webkit-details-marker { display: none; }
+.spending-row > summary:hover { background: rgba(0,0,0,0.04); }
+.spending-name { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.spending-figure { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.spending-chev { width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--black); border-bottom: 2px solid var(--black); transform: rotate(45deg) translate(-2px,-2px); transition: transform 0.2s; margin-left: 0.15rem; }
+.spending-row[open] .spending-chev { transform: rotate(-135deg) translate(-2px,-2px); }
+.spending-detail { background: rgba(0,0,0,0.05); padding: 0.75rem; font-size: 0.875rem; line-height: 1.6; color: var(--black); font-weight: 400; }
+.detail-description { margin-bottom: 0.6rem; font-style: italic; }
+.detail-share { font-size: 0.8125rem; color: var(--mid); margin-bottom: 0.6rem; }
+.subcategory-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.subcategory-table th, .subcategory-table td { padding: 0.3rem 0.25rem; text-align: left; font-weight: 400; color: var(--black); }
+.subcategory-table td { text-align: right; font-weight: 700; white-space: nowrap; }
+.subcategory-table tr:not(:last-child) > * { border-bottom: 1px dotted #b8b3a6; }
+.subcategory-table tr.sub-total > * { border-top: 1px solid #888; font-weight: 700; padding-top: 0.45rem; }
+.indicative-note { font-size: 0.8125rem; color: var(--mid); margin-top: 0.6rem; font-style: normal; }
+
+.receipt-total { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; letter-spacing: 0.04em; border-top: 2px solid var(--black); border-bottom: 2px solid var(--black); padding: 0.75rem 0.25rem; margin: 1rem 0; }
+/* The total is what the reader came for. Give the figure real size and let the
+   label stay quiet beside it, the way a printed total sits on a receipt. */
+.receipt-total.is-headline { align-items: baseline; padding: 1.15rem 0.25rem; border-top-width: 3px; border-bottom-width: 3px; }
+.receipt-total.is-headline #period-total-label { font-size: 0.75rem; letter-spacing: 0.14em; max-width: 9em; line-height: 1.3; }
+.receipt-total.is-headline #total-rates { font-family: Georgia, 'Times New Roman', serif; font-size: 2.1rem; letter-spacing: 0; font-weight: 400; line-height: 1; }
+
+.deduction-block, .takehome-block { background: var(--paper); border: 1px solid #aaa597; color: var(--black); padding: 0.85rem 1.1rem; margin-bottom: 0.75rem; font-size: 0.875rem; font-family: Helvetica, Arial, sans-serif; }
+.deduction-block[hidden], .takehome-block[hidden] { display: none; }
+.ded-title { font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.6rem; border-bottom: 1px dashed var(--line); padding-bottom: 0.4rem; }
+.ded-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
+.ded-row.total { border-top: 1px solid #aaa; padding-top: 0.35rem; margin-top: 0.25rem; }
+.ded-note { font-weight: 400; font-size: 0.8125rem; color: var(--mid); margin-top: 0.5rem; line-height: 1.5; }
+
+.receipt-disclaimer { font-size: 0.9rem; color: var(--black); line-height: 1.6; font-style: italic; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--line); font-weight: 400; }
+.receipt-disclaimer strong { font-weight: 700; font-style: normal; }
+.receipt-disclaimer a { color: var(--accent); }
+
+/* ── Content panels (home sections + article pages) ── */
+.panel { background: var(--cream); border: 2px solid #2a2a2a; padding: 2rem 2.25rem; width: 100%; max-width: 760px; margin: 0 auto 1.5rem; }
+.panel + .panel { margin-top: 0; }
+.prose { font-weight: 400; font-size: 1.0625rem; line-height: 1.7; color: var(--black); }
+.prose h1 { font-size: clamp(1.6rem, 5.5vw, 2.4rem); line-height: 1.15; font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.01em; }
+.prose h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; margin: 2rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--black); }
+.prose h3 { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 0.4rem; }
+.prose p, .prose ul, .prose ol { margin-bottom: 1rem; }
+.prose ul, .prose ol { padding-left: 1.4rem; }
+.prose li { margin-bottom: 0.35rem; }
+.prose a { color: var(--accent); text-underline-offset: 2px; }
+.prose a:hover { color: #163d70; }
+.prose strong { font-weight: 700; }
+.prose .lede { font-size: 1.15rem; line-height: 1.6; }
+.prose .meta { font-size: 0.875rem; color: var(--mid); }
+.answer-box { background: var(--black); color: var(--white); padding: 1.1rem 1.25rem; margin: 1rem 0 1.5rem; font-weight: 400; font-size: 1.1rem; line-height: 1.6; }
+.answer-box strong { color: #fff; font-weight: 700; }
+.answer-box a { color: var(--accent-bright); }
+.breadcrumb { font-size: 0.875rem; margin-bottom: 1rem; font-weight: 400; }
+.breadcrumb a { color: var(--accent); }
+.btn-link { display: inline-block; background: var(--accent); color: #fff !important; text-decoration: none; padding: 0.85rem 1.4rem; min-height: 48px; font-weight: 700; letter-spacing: 0.06em; }
+.btn-link:hover { background: #163d70; color: #fff; }
+
+.table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+table.data { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-weight: 400; }
+table.data caption { text-align: left; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.9375rem; }
+table.data th, table.data td { padding: 0.55rem 0.6rem; text-align: left; border-bottom: 1px solid #b5b0a0; vertical-align: top; }
+table.data thead th { background: var(--black); color: var(--white); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; }
+table.data td.num, table.data th.num { text-align: right; white-space: nowrap; }
+/* Dense tables (5+ columns) tighten up so they fit without a scrollbar on a
+   normal screen; narrow screens still scroll, which the wrapper handles. */
+table.data.dense { font-size: 0.9375rem; }
+table.data.dense th, table.data.dense td { padding: 0.5rem 0.45rem; }
+table.data.dense thead th { letter-spacing: 0.02em; }
+/* A link in a table cell is the only target in that cell, so let it fill the
+   cell rather than leaving a 16px-tall tap target on a phone. */
+table.data th a, table.data td a { display: block; padding: 0.55rem 0.6rem; margin: -0.55rem -0.6rem; }
+table.data tfoot td, table.data tfoot th, table.data tr.total td, table.data tr.total th { font-weight: 700; border-top: 2px solid var(--black); }
+table.data tbody th { font-weight: 400; }
+
+/* Every tile the same size, however many lines its label runs to:
+   grid-auto-rows: 1fr equalises the rows, and the link fills its cell. */
+.link-grid { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 1fr; gap: 0.5rem; }
+.link-grid li { margin: 0; display: flex; }
+.link-grid a { display: flex; align-items: center; width: 100%; background: var(--paper); border: 2px solid var(--black); color: var(--black); text-decoration: none; padding: 0.7rem 0.75rem; min-height: 48px; font-weight: 700; }
+.link-grid a:hover { background: var(--black); color: var(--white); }
+
+/* Message shown when what was typed wasn't a usable amount. */
+/* --accent is the shade meant for light surfaces; --accent-bright is for black ones
+   and only reaches 1.98:1 against the input card. */
+.input-note {
+  font-size: 0.875rem; line-height: 1.5; font-weight: 600; color: var(--accent);
+  margin: 0.5rem 0 0; padding-left: 0.65rem; border-left: 3px solid var(--accent);
+}
+.input-note[hidden] { display: none; }
+
+/* ── Footer ── */
+.site-footer { background: var(--black); border-top: 1px solid #333; padding: 2rem 1rem 2.25rem; }
+/* Three short grouped columns, so the footer stays compact as pages are added
+   instead of wrapping into ragged rows of buttons. */
+.footer-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem 1.25rem; max-width: 720px; margin: 0 auto; text-align: left;
+}
+.footer-col ul { list-style: none; margin: 0; padding: 0; }
+.footer-col li { margin: 0; }
+.footer-head {
+  font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent-bright); margin: 0 0 0.25rem; font-weight: 700;
+}
+.footer-col a, .share-btn {
+  font: inherit; font-size: 0.8125rem; letter-spacing: 0.04em; color: var(--light);
+  background: none; border: 0; padding: 0.6rem 0; min-height: 44px;
+  display: flex; align-items: center; text-align: left;
+  text-decoration: none; cursor: pointer; border-radius: 0; width: 100%;
+}
+.footer-col a:hover, .share-btn:hover { color: var(--white); text-decoration: underline; }
+.footer-note { font-size: 0.8125rem; color: var(--light); max-width: 640px; margin: 1rem auto 0; line-height: 1.6; font-weight: 400; }
+
+.share-toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(2rem);
+  background: var(--accent); color: #fff; font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.7rem 1.5rem; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 9999;
+}
+.share-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.noscript { background: var(--cream); color: var(--black); padding: 1rem; margin: 1rem; max-width: 520px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ── Phones ── */
+@media (max-width: 600px) {
+  .site-header { padding: 1.75rem 1rem 1.5rem; }
+  main { padding: 1.5rem 0.75rem 2.5rem; }
+  .input-card { padding: 1.5rem 1.1rem; }
+  .deduction-toggles { grid-template-columns: repeat(2, 1fr); }   /* even 2×2, not 3 + 1 orphan */
+  /* Clear the 44px minimum tap target on a phone. */
+  table.data th a, table.data td a { padding: 0.7rem 0.4rem; margin: -0.7rem -0.4rem; }
+  .currency-prefix { padding: 0 0.6rem; font-size: 1rem; }
+  .select-dark { padding: 0 0.3rem; font-size: 0.8125rem; letter-spacing: 0; }
+  .receipt-title { font-size: 1.4rem; }
+  .receipt-body { padding: 1rem 0.9rem; }
+  .receipt-total { font-size: 0.95rem; }
+  .panel { padding: 1.5rem 1.1rem; }
+  .prose { font-size: 1rem; }
+  .debt-block, .deduction-block, .takehome-block { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .footer-grid { gap: 1.25rem 0.75rem; }
+  .footer-col a, .share-btn { font-size: 0.8125rem; letter-spacing: 0.02em; }
+}
+@media (max-width: 360px) {
+  .section-label-row { flex-direction: column; align-items: stretch; }
+  .spending-row > summary { font-size: 0.875rem; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.table-wrap:focus-visible { outline-offset: 0; }
+
+.receipt-body a, .spending-detail a { color: var(--accent); }
+table.data tbody th, table.data tfoot th { white-space: nowrap; }
+@media (max-width: 600px) {
+  table.data { font-size: 0.875rem; }
+  table.data th, table.data td { padding: 0.5rem 0.4rem; }
+  table.data thead th { letter-spacing: 0.02em; font-size: 0.8125rem; }
+}
+
+/* ── Audit fixes ── */
+
+/* A caption inside a horizontally scrolling table was clipped mid-word, because
+   it takes the table's full width. Pinning it to the left edge keeps it readable
+   however far the table is scrolled. */
+table.data > caption { position: sticky; left: 0; max-width: 100vw; }
+
+/* Toggle state was conveyed by colour alone, which forced-colors overrides, so
+   high-contrast users could not tell which toggles were on. Add a non-colour cue. */
+@media (forced-colors: active) {
+  .toggle-btn[aria-pressed="true"]::before { content: "\2713\00a0"; font-weight: 700; }
+  .toggle-btn[aria-pressed="true"] { border-width: 3px; }
+}
+
+/* The call-to-action wrapped with its arrow orphaned on a second line. */
+.btn-link { text-align: center; text-wrap: balance; }
+
+
+/* ── Desktop layout ──
+   The receipt stays narrow because that is what a receipt is. The page around
+   it does not have to: once a receipt exists, the form moves alongside it and
+   stays put, so the toggles and pay period remain reachable while reading a
+   very long receipt instead of being stranded at the top of the page. */
+.calc-layout { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+@media (min-width: 1080px) {
+  .calc-layout.has-receipt {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 520px);
+    gap: 2.5rem;
+    align-items: start;
+    justify-content: center;
+    width: 100%;
+  }
+  .calc-layout.has-receipt .input-card {
+    position: sticky;
+    top: 1.5rem;
+    margin-bottom: 0;
+    max-width: none;
+    padding: 1.75rem 1.75rem;
+  }
+  .calc-layout.has-receipt #receipt { max-width: 520px; }
+  /* In the narrower sidebar four across would force two labels to wrap while
+     the other two sit on one line. Two by two keeps them even. */
+  .calc-layout.has-receipt .deduction-toggles { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Family resemblance: the form is the same stock as the receipt, cut square
+   where the receipt is torn. Matching the paper makes them read as one object
+   rather than two unrelated boxes. */
+.input-card { background: var(--paper); }
+
+
+/* ── Spending history: small multiples ──
+   One ink, one line per panel, each on its own scale. Fifteen hues would be
+   unreadable and would fight a design that has exactly one accent colour. */
+.spark-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.25rem; margin: 1.25rem 0 1.5rem;
+}
+.spark-card {
+  margin: 0; padding: 0.9rem 1rem 0.75rem;
+  border: 2px solid var(--black); background: var(--paper); color: var(--black);
+}
+.spark-card figcaption {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  line-height: 1.3; margin-bottom: 0.5rem; min-height: 2.1em;
+}
+.spark { display: block; width: 100%; height: auto; overflow: visible; }
+.spark-foot {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem;
+  margin: 0.4rem 0 0; font-size: 0.8125rem; color: #5a564c;
+}
+.spark-foot strong { font-size: 0.9375rem; color: var(--black); }
+.spark-hero { margin: 1.25rem 0 0.5rem; }
+.spark-hero figcaption { min-height: 0; font-size: 0.8125rem; }
+
+.spark-hero .spark-foot { font-size: 0.9375rem; }
+.spark-hero .spark-foot strong { font-size: 1.25rem; }
+@media (max-width: 600px) {
+  .spark-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.85rem; }
+  .spark-card { padding: 0.7rem 0.75rem 0.6rem; }
+  .spark-card figcaption { font-size: 0.6875rem; letter-spacing: 0.05em; }
+  .spark-foot { font-size: 0.75rem; }
+}
+
+
+/* ── Rated additions ── */
+.input-row.first { margin-bottom: 1rem; }
+.input-row .select-light, .field-row input[type="text"] { border: 2px solid var(--black); background: #fff; min-height: 48px; }
+.field-row input[type="text"] { width: 100%; font: inherit; font-size: 1rem; padding: 0.5rem 0.75rem; border-radius: 0; color: var(--black); }
+.field-row .field-help { font-size: 0.875rem; font-weight: 400; line-height: 1.5; margin: 0 0 0.75rem; }
+.field-row label.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; text-transform: none; letter-spacing: 0; font-size: 0.9375rem; color: var(--black); margin: 0.4rem 0 0; }
+.check input { width: 22px; height: 22px; accent-color: var(--black); flex: none; }
+.field-row .gap { margin-top: 0.75rem; }
+.deduction-toggles { grid-template-columns: repeat(3, 1fr) !important; }
+.toggle-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.input-card .input-note { margin: 0 0 1rem; }
+.reg-section { margin-top: 1.5rem; }
+.sum-rows { font-family: Helvetica, Arial, sans-serif; font-size: 0.875rem; margin-top: 1rem; }
+.small-note { font-family: Helvetica, Arial, sans-serif; font-weight: 400; font-size: 0.8125rem; color: var(--mid); margin: 0.6rem 0; line-height: 1.5; }
+.bar { display: block; height: 6px; background: var(--black); margin-top: 0.3rem; min-width: 1px; }
+.council-list { columns: 2; column-gap: 1.5rem; list-style: none; padding: 0 !important; }
+.council-list li { break-inside: avoid; }
+.council-list a { display: flex; align-items: center; min-height: 44px; }
+table.data tbody th { white-space: normal; }
+@media (max-width: 480px) { .council-list { columns: 1; } }
+.toggle-btn { letter-spacing: 0.02em; padding: 0.5rem 0.25rem; overflow-wrap: normal; }
+.subtitle { text-wrap: balance; }
+@media (max-width: 600px) { .subtitle { letter-spacing: 0.1em; font-size: 0.8125rem; } }
+
+/* ── History charts ── */
+.chart { margin: 1.25rem 0 1rem; padding: 1rem 1.25rem 0.9rem; border: 2px solid var(--black); background: var(--paper); }
+.chart figcaption { font-size: 0.9375rem; font-weight: 700; line-height: 1.35; margin-bottom: 1.1rem; }
+.plot { position: relative; height: 230px; margin: 0 0.9rem 2rem 3.4rem; }
+.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.plot path, .plot polyline { fill: none; vector-effect: non-scaling-stroke; }
+.plot .grid { stroke: #d6d0c1; stroke-width: 1; }
+.plot .axis { stroke: var(--black); stroke-width: 1.5; }
+.plot .area { fill: var(--accent); opacity: 0.12; }
+.plot polyline { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.plot i { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--accent); }
+.yt, .xt { position: absolute; font-size: 0.8125rem; line-height: 1; color: var(--mid); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yt { right: calc(100% + 0.5rem); transform: translateY(-50%); }
+.xt { top: calc(100% + 0.65rem); transform: translateX(-50%); }
+.axis-note { font-size: 0.8125rem; color: var(--mid); line-height: 1.4; margin: 0 0 0.6rem !important; }
+@media (max-width: 600px) { .chart { padding: 0.9rem 0.8rem 0.8rem; } .plot { height: 200px; } }

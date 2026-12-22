@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+/*
+ * Looks for a newer Stats NZ release and, if there is one, regenerates the data files.
+ *   node tools/update.js           checks data/ first, then the Stats NZ download page
+ *   node tools/update.js --local   checks data/ only
+ * Exits with an error, leaving the current data alone, if anything looks wrong.
+ */
+const fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..'), DATA = path.join(ROOT, 'data'), TMP = path.join(ROOT, 'tmp');
+const BASE = process.env.STATS_BASE || 'https://www.stats.govt.nz';
+const LIST = '/large-datasets/csv-files-for-download/';
+const LINK = /href="([^"]*local-authority-financial-statistics-year-ended-june-(\d{4})[^"]*\.(?:zip|csv))"/gi;
+const DATAFILE = path.join(ROOT, 'src/assets/ratesdata.js'), HISTFILE = path.join(ROOT, 'src/history.json');
+const read = () => { delete require.cache[DATAFILE]; return require(DATAFILE); };
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' });
+
+async function get(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(120000) });
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  return r;
+}
+
+(async () => {
+  const have = read().year, files = fs.readdirSync(DATA).filter((f) => /\.(zip|csv)$/i.test(f)).map((f) => path.join(DATA, f));
+  fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP);
+  let file = files[0], changed = false;
+  if (!file && !process.argv.includes('--local')) {
+    const html = await (await get(BASE + LIST)).text();
+    const found = [...html.matchAll(LINK)].map((m) => ({ url: new URL(m[1].replace(/&amp;/g, '&'), BASE + LIST), year: +m[2] })).sort((a, b) => b.year - a.year)[0];
+    if (!found) throw new Error('The Stats NZ page no longer lists the file where expected. Download it by hand and put it in data/.');
+    console.log(`Stats NZ has ${found.year}; the site has ${have}.`);
+    if (found.year > have) {
+      if (found.url.origin !== new URL(BASE).origin) throw new Error(`Unexpected download address: ${found.url}`);
+      file = path.join(TMP, path.basename(found.url.pathname));
+      fs.writeFileSync(file, Buffer.from(await (await get(found.url)).arrayBuffer()));
+    }
+  }
+  if (file) {
+    if (/\.zip$/i.test(file)) {
+      execFileSync('unzip', ['-q', '-o', '-j', file, '*.csv', '-d', TMP]);
+      file = fs.readdirSync(TMP).filter((f) => /\.csv$/i.test(f)).map((f) => path.join(TMP, f)).sort((a, b) => fs.statSync(b).size - fs.statSync(a).size)[0];
+    }
+    const keep = [DATAFILE, HISTFILE].map((f) => [f, fs.readFileSync(f)]);
+    const sum = (d) => d.councils.reduce((p, c) => p + c.rates.reduce((a, b) => a + b, 0), 0), before = sum(read());
+    try {
+      execFileSync('node', [path.join(__dirname, 'extract-data.js'), file], { stdio: 'inherit' });
+      const now = read(), ratio = sum(now) / before;
+      if (now.year < have) throw new Error(`That file is for ${now.year}, older than ${have}.`);
+      if (now.year > have && (ratio < 0.8 || ratio > 1.4)) throw new Error(`Total rates changed by ${((ratio - 1) * 100).toFixed(0)}%, which needs a person to check.`);
+      execFileSync('node', [path.join(ROOT, 'build.js')], { stdio: 'inherit' });     // a data file the site can't build is no use
+    } catch (e) { keep.forEach(([f, b]) => fs.writeFileSync(f, b)); throw e; }
+    files.forEach((f) => fs.rmSync(f));
+    changed = true;
+    console.log(`Updated to the year ended June ${read().year}.`);
+  }
+  const sf = path.join(DATA, 'status.json'), s = JSON.parse(fs.readFileSync(sf, 'utf8'));
+  if (changed) s.updated = today;
+  /* Record the check once a month, not weekly, to keep the commit history readable. */
+  if (changed || (!process.argv.includes('--local') && Date.parse(today) - Date.parse(s.checked) > 27 * 864e5)) {
+    s.checked = today; fs.writeFileSync(sf, `{ "checked": "${s.checked}", "updated": "${s.updated}" }\n`);
+  }
+  fs.rmSync(TMP, { recursive: true, force: true });
+})().catch((e) => { fs.rmSync(TMP, { recursive: true, force: true }); console.error('Not updated: ' + e.message); process.exit(1); });

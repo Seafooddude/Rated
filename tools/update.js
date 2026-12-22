@@ -10,7 +10,11 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), DATA = path.join(ROOT, 'data'), TMP = path.join(ROOT, 'tmp');
 const BASE = process.env.STATS_BASE || 'https://www.stats.govt.nz';
 const LIST = '/large-datasets/csv-files-for-download/';
-const LINK = /href="([^"]*local-authority-financial-statistics-year-ended-june-(\d{4})[^"]*\.(?:zip|csv))"/gi;
+/* The page builds its list with JavaScript, so links may sit in embedded JSON rather than in href attributes. */
+const LINK = /[^"'\s<>()]*\/local-authority-financial-statistics-year-ended-june-(\d{4})[^"'\s<>()\/]*\.(?:zip|csv)/gi;
+const plain = (h) => h.replace(/&quot;|&#0?34;/g, '"').replace(/&amp;/g, '&').replace(/\\u002[fF]|\\\//g, '/').replace(/\\"/g, '"');
+/* Backup when the list can't be read: every release so far has used this address pattern. */
+const direct = (y) => `/assets/Uploads/Local-authority-financial-statistics/Local-authority-financial-statistics-Year-ended-June-${y}/Download-data/local-authority-financial-statistics-year-ended-june-${y}.zip`;
 const DATAFILE = path.join(ROOT, 'src/assets/ratesdata.js'), HISTFILE = path.join(ROOT, 'src/history.json');
 const read = () => { delete require.cache[DATAFILE]; return require(DATAFILE); };
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' });
@@ -21,14 +25,32 @@ async function get(url) {
   return r;
 }
 
+/* true = the file is there, false = a clear "not found", anything else is an error. */
+async function exists(url) {
+  const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(60000) });
+  console.log(`${r.status} ${r.headers.get('content-type')} ${url}`);
+  if (r.status === 404) return false;
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  return !/html/i.test(r.headers.get('content-type') || '');
+}
+
+async function latest(have) {
+  const html = plain(await (await get(BASE + LIST)).text());
+  const found = [...html.matchAll(LINK)].map((m) => ({ url: new URL(m[0], BASE + LIST), year: +m[1] })).sort((a, b) => b.year - a.year)[0];
+  if (found) { console.log('Found through the download page.'); return found; }
+  console.log(`The download page (${html.length} characters) shows no link, so checking the address directly.`);
+  if (await exists(BASE + direct(have + 1))) return { url: new URL(BASE + direct(have + 1)), year: have + 1 };
+  /* Only trust "nothing new" if the pattern still works for the release we already have. */
+  if (await exists(BASE + direct(have))) return { url: new URL(BASE + direct(have)), year: have };
+  throw new Error('Stats NZ has moved the file. Download it by hand and put it in data/.');
+}
+
 (async () => {
   const have = read().year, files = fs.readdirSync(DATA).filter((f) => /\.(zip|csv)$/i.test(f)).map((f) => path.join(DATA, f));
   fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP);
   let file = files[0], changed = false;
   if (!file && !process.argv.includes('--local')) {
-    const html = await (await get(BASE + LIST)).text();
-    const found = [...html.matchAll(LINK)].map((m) => ({ url: new URL(m[1].replace(/&amp;/g, '&'), BASE + LIST), year: +m[2] })).sort((a, b) => b.year - a.year)[0];
-    if (!found) throw new Error('The Stats NZ page no longer lists the file where expected. Download it by hand and put it in data/.');
+    const found = await latest(have);
     console.log(`Stats NZ has ${found.year}; the site has ${have}.`);
     if (found.year > have) {
       if (found.url.origin !== new URL(BASE).origin) throw new Error(`Unexpected download address: ${found.url}`);

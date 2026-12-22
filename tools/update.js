@@ -13,7 +13,7 @@ const LIST = '/large-datasets/csv-files-for-download/';
 /* The page builds its list with JavaScript, so links may sit in embedded JSON rather than in href attributes. */
 const LINK = /[^"'\s<>()]*\/local-authority-financial-statistics-year-ended-june-(\d{4})[^"'\s<>()\/]*\.(?:zip|csv)/gi;
 const plain = (h) => h.replace(/&quot;|&#0?34;/g, '"').replace(/&amp;/g, '&').replace(/\\u002[fF]|\\\//g, '/').replace(/\\"/g, '"');
-/* Backup when the list can't be read: every release so far has used this address pattern. */
+/* Backup when the list can't be read: the 2025 release used this address pattern. */
 const direct = (y) => `/assets/Uploads/Local-authority-financial-statistics/Local-authority-financial-statistics-Year-ended-June-${y}/Download-data/local-authority-financial-statistics-year-ended-june-${y}.zip`;
 const DATAFILE = path.join(ROOT, 'src/assets/ratesdata.js'), HISTFILE = path.join(ROOT, 'src/history.json');
 const read = () => { delete require.cache[DATAFILE]; return require(DATAFILE); };

@@ -48,6 +48,9 @@ const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLow
     if (x[2] === '') continue;
     const y = +x[1].slice(0, 4), v = +x[2], n = x[6], a = x[7], t = x[8], g = x[4];
     if (y > latest) latest = y;
+    /* National history comes from the total that runs back to 1993; the activity split from the councils-only total. */
+    if (n === 'Total (excluding Museums)') { if (g.endsWith('income and expenditure') && a === 'Rates') NZ.rates[y] = v; continue; }
+    if (n === 'Total (councils only)' && !g.endsWith('by activity')) continue;
     if (n === 'Total (councils only)' || !SKIP.test(n)) {
       const o = n.startsWith('Total') ? NZ : (C[n] = C[n] || { rates: {}, acts: {}, costs: {}, fin: {} });
       if (g.endsWith('by activity')) {
@@ -57,6 +60,9 @@ const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLow
       else if (o.fin && ['Current debt', 'Term debt', 'Interest expenditure', 'Total operating income'].includes(a)) (o.fin[y] = o.fin[y] || {})[a] = v;
     }
   }
+  /* A renamed column must stop the update, not quietly become $0. */
+  const FIN = ['Current debt', 'Term debt', 'Interest expenditure', 'Total operating income'];
+  const finite = (n, o, keys, what) => keys.forEach((k) => { if (!o || !Number.isFinite(o[k])) throw new Error(`${n}: no figure for "${k}"${what} in ${latest}`); });
   const councils = [], history = {};
   const row = (a) => ACTS.map((k) => (a[k] || 0));
   for (const n of Object.keys(C)) {
@@ -65,6 +71,9 @@ const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLow
     const r = row(o.acts[latest]), sum = r.reduce((p, q) => p + q, 0);
     if (sum !== o.rates[latest]) throw new Error(`${n}: activities sum to ${sum}, rates are ${o.rates[latest]}`);
     if (r.some((v) => v < 0)) throw new Error(`${n}: negative rates in ${latest}`);
+    finite(n, o.fin[latest], FIN, '');
+    finite(n, o.acts[latest], ACTS, ' rates');
+    ACTS.forEach((k) => finite(n, (o.costs[latest] || {})[k], COSTS, ` (${k})`));
     const name = NAMES[n] || n, f = o.fin[latest];
     councils.push({
       id: slug(name), name, stats: name === n ? undefined : n, regional: REGIONAL.test(n) || undefined,

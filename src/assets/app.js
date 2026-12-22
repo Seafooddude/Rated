@@ -13,9 +13,11 @@
 
   function council() { return D.byId[$('council').value]; }
   function money(str) {
-    var s = String(str).trim();
-    if (/[-a-z]/i.test(s)) return 0;                 // "50k" or "-20" is not an amount we can use
-    var n = parseFloat(s.replace(/[^0-9.]/g, ''));
+    /* Accept plain amounts only: 4000, 4,000, $4 000.50. Anything else ("50k", "4,50", "2000/2500")
+       is refused rather than guessed at, because a guess would quietly split the wrong bill. */
+    var s = String(str).replace(/\s/g, '').replace(/^(NZ)?\$/i, '');
+    if (!/^(\d{1,3}(,\d{3})+|\d+)?(\.\d*)?$/.test(s) || !/\d/.test(s)) return 0;
+    var n = parseFloat(s.replace(/,/g, ''));
     return isFinite(n) && n > 0 ? Math.min(n, 10000000) : 0;
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -39,7 +41,8 @@
     $('reg-council-wrap').hidden = !regs || regs.length < 2;
     $('reg-label').textContent = regs ? 'Regional rates for the year' + (regs.length < 2 ? ' (' + D.byId[regs[0]].name + ')' : '') : 'Regional rates for the year';
     setToggle('water', !!w);
-    $('water-note').textContent = w ? w.note : 'Turn this on only if water is not part of your council rates. The receipt will then leave it out of the split.';
+    $('reg-amount').value = ''; $('water-amount').value = '';     // the last council's amounts don't apply here
+    $('water-note').textContent = w ? w.note : 'Turn this on only if your council rates don’t cover water. The receipt will then leave it out of the split. If only your metered use is billed separately, leave it off.';
     var n = $('council-note');
     n.hidden = !c || !!regs;
     n.textContent = c && !regs ? c.name + ' does the regional council’s job too, so there is no separate regional rate.' : '';
@@ -48,11 +51,14 @@
   function dropWater(c) { var w = D.WATER[c.id]; return on.water && (!w || w.drop); }
 
   function rowsInto(host, c, amount, drop) {
+    var open = {};                                    // keep opened lines open when the receipt redraws
+    host.querySelectorAll('details[open]').forEach(function (d) { open[d.dataset.id] = true; });
     host.textContent = '';
     var s = D.shares(c, drop), parts = D.split(amount, s.rows.map(function (r) { return r.m; }));
     var top = s.rows.reduce(function (a, r) { return Math.max(a, r.pct); }, 0);
     s.rows.forEach(function (r, i) {
       var det = el('details', 'spending-row' + (r.pct === top ? ' is-largest' : ''));
+      det.dataset.id = r.id; det.open = !!open[r.id];
       det.style.setProperty('--share', (r.pct / top * 100).toFixed(2) + '%');
       var sum = el('summary'), name = el('span', 'spending-name', r.cat.name), fig = el('span', 'spending-figure');
       fig.appendChild(el('span', '', D.fmt(parts[i])));
@@ -89,11 +95,16 @@
     var drop = dropWater(c), amt = Math.round(annual.council / div * 100) / 100;
     text('receipt-org', c.name);
     text('debt-total', D.big(c.debt)); text('debt-interest', D.big(c.interest));
+    $('debt-share-row').style.display = c.id === 'auckland' ? 'none' : 'flex';   // Auckland Transport's income is reported separately
     text('debt-share', Math.round(D.total(c) / c.income * 100) + '%');
     var s = rowsInto($('spending-rows'), c, amt, drop);
     $('none-note').hidden = !s.none.length;
     text('none-note', s.none.length ? 'No rates recorded for: ' + s.none.join('; ') + '.' : '');
 
+    var bad = function (id) { return $(id).value.trim() !== '' && !money($(id).value); };
+    $('reg-hint').hidden = !on.reg || annual.reg > 0;
+    text('reg-hint', bad('reg-amount') ? 'That doesn’t look like an amount, so regional rates aren’t on the receipt.' : 'Enter an amount to add regional rates to the receipt.');
+    $('water-hint').hidden = !on.water || !bad('water-amount');
     var reg = on.reg && annual.reg > 0, regAmt = reg ? Math.round(annual.reg / div * 100) / 100 : 0;
     $('reg-section').hidden = !reg;
     if (reg) {
@@ -111,7 +122,7 @@
     if (on.water) {
       var w = D.WATER[c.id];
       text('water-text', w ? w.note : 'You said water is billed separately, so it is left out of the split above.');
-      $('water-storm').hidden = !(w && w.storm);
+      $('water-storm').hidden = !(w && w.storm && w.drop);
       $('water-amt-row').style.display = annual.water ? 'flex' : 'none';
       text('water-amt-label', label + ' water bill' + (w ? ' (' + w.by + ')' : '')); text('water-amt', f(annual.water / div));
     }
@@ -157,13 +168,15 @@
       n.textContent = (typed ? 'That didn’t look like an amount. ' : '') + 'The receipt is for a $4,000 example. Enter your own bill to see yours.';
     } else n.hidden = true;
     $('receipt-period').value = $('rates-period').value;
-    try { history.replaceState(null, '', '#' + council().id); } catch (e) { /* ignore */ }   // the council only, never the amount
+    setHash();
     $('receipt').hidden = false; $('calc-layout').classList.add('has-receipt');
     render();
     $('receipt').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     if (focus) $('receipt').focus({ preventScroll: true });
   }
 
+  /* The address carries the council only, never an amount. */
+  function setHash() { try { history.replaceState(null, '', '#' + council().id); } catch (e) { /* ignore */ } }
   function fromHash() {
     var id = (location.hash || '').slice(1);
     if (!D.byId[id] || D.byId[id].regional || $('council').value === id) return;
@@ -172,12 +185,15 @@
   /* Once a receipt is up, any later change redraws it. A cleared or unusable amount keeps the last good one. */
   function refresh() {
     if (!shown() || !council()) return;
-    var v = readAmounts(); if (v) { annual.council = v; $('rates-note').hidden = true; }
+    var v = readAmounts(), n = $('rates-note'), typed = $('rates').value.trim() !== '';
+    if (v) annual.council = v;
+    n.hidden = !!v || !typed;
+    if (!v && typed) n.textContent = 'That doesn’t look like an amount, so the receipt still shows ' + D.fmt(annual.council) + ' a year.';
     render(true);
   }
 
   $('calc-form').addEventListener('submit', function (e) { e.preventDefault(); generate(true); });
-  $('council').addEventListener('change', function () { this.removeAttribute('aria-invalid'); onCouncil(); refresh(); });
+  $('council').addEventListener('change', function () { this.removeAttribute('aria-invalid'); onCouncil(); if (shown() && council()) setHash(); refresh(); });
   document.querySelectorAll('.toggle-btn').forEach(function (b) {
     b.addEventListener('click', function () { setToggle(b.dataset.key, !on[b.dataset.key]); refresh(); });
   });

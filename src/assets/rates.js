@@ -11,7 +11,7 @@
 
   const META = {
     dataYear: (RAW.year - 1) + '/' + String(RAW.year).slice(2), dataYearEnded: '30 June ' + RAW.year, year: RAW.year,
-    ratingYear: '2026/27',        // the year the REBATE amounts below apply to
+    ratingYear: '2026/27',        // the year the REBATE details below apply to
     ratingYearEnds: '2027-06-30',
   };
 
@@ -36,12 +36,17 @@
     { id: 'community', slug: 'community-and-economic-development', name: 'Community & economic development', acts: ['Community development', 'Economic development'],
       detail: 'Community grants, safety and iwi liaison, plus tourism and business promotion.' },
     { id: 'governance', slug: 'governance', name: 'Governance', acts: ['Governance'],
-      detail: 'Elected councils, community boards and running council meetings.' },
+      detail: 'Elected members, community boards and running council meetings.' },
     { id: 'property', slug: 'property', name: 'Council property', acts: ['Property'],
       detail: 'Community halls, council housing, cemeteries, campgrounds and commercial property.' },
     { id: 'other', slug: 'other-council-services', name: 'Other & support services', acts: ['All other activities'],
       detail: 'Everything the council did not assign elsewhere, including finance, IT and administration.' },
   ];
+  /* Names for use inside a sentence. */
+  const PROSE = { water: 'water services', roads: 'roads and transport', parks: 'parks, pools and sport', culture: 'libraries and culture', waste: 'rubbish and recycling',
+    env: 'the environment and flood protection', emergency: 'emergency management', planning: 'planning and regulation', community: 'community and economic development',
+    governance: 'governance', property: 'council property', other: 'other and support services' };
+  CATEGORIES.forEach((k) => { k.prose = PROSE[k.id]; });
   const ACT_LABEL = { 'Wastewater': 'Wastewater and stormwater', 'Roading': 'Roads and footpaths', 'Transportation': 'Public transport and parking' };
 
   /* Territorial council -> regional council(s) that also rate its properties. First is the main one.
@@ -56,7 +61,7 @@
   put('B', 'kawerau opotiki tauranga-city western-bay-of-plenty whakatane');
   put('H', 'central-hawkes-bay hastings napier-city wairoa');
   put('T', 'new-plymouth south-taranaki'); put('TM', 'stratford');
-  put('M', 'horowhenua manawatu palmerston-north-city ruapehu tararua whanganui'); put('MH', 'rangitikei');
+  put('M', 'horowhenua manawatu palmerston-north-city ruapehu whanganui'); put('MH', 'rangitikei'); put('MG', 'tararua');
   put('G', 'carterton hutt-city kapiti-coast masterton porirua-city south-wairarapa upper-hutt-city wellington-city');
   put('X', 'buller grey westland');
   put('C', 'ashburton christchurch-city hurunui kaikoura mackenzie selwyn timaru waimakariri waimate');
@@ -64,22 +69,27 @@
   put('S', 'gore invercargill-city southland');
   const UNITARY = ['auckland', 'gisborne', 'nelson-city', 'tasman', 'marlborough', 'chatham-islands'];
 
-  /* Councils whose water is charged outside council rates. `drop` says whether the split must leave out
-     the water activities. That is only needed while the figures predate the change, so it switches itself off once
-     the data reaches the year ended June 2027. False for Auckland,
-     where Watercare already billed water during the data year so the council's rates never included it. */
-  const OLD = RAW.year < 2027;
-  const TIAKI = { by: 'Tiaki Wai', drop: OLD, note: 'Since 1 July 2026 Tiaki Wai has billed drinking water, wastewater and stormwater directly.', src: 'tiaki' };
-  const IAWAI = { by: 'IAWAI', drop: OLD, storm: OLD, note: 'Since 1 July 2026 drinking water and wastewater have been IAWAI charges, shown separately on your invoice. Stormwater is still a council rate.', src: 'iawai' };
+  /* Councils whose water is charged outside council rates.
+     from  = the first data year (year ended June) that no longer has water in the council's rates. For a change on
+             1 July 2026 that is 2027; for 1 July 2027 it is 2028. Until the figures reach it, the split leaves water out.
+             0 for Auckland: Watercare already billed water, so the council's rates never included it.
+     storm = stormwater stayed with the council. */
+  const TIAKI = { by: 'Tiaki Wai', from: 2027, src: ['tiaki'], note: 'Since 1 July 2026 drinking water, wastewater and stormwater have been Tiaki Wai charges, not council rates. For 2026/27 councils send that bill, separately from rates.' };
+  const IAWAI = { by: 'IAWAI', from: 2027, storm: true, src: ['iawai', 'waikato'], note: 'Since 1 July 2026 drinking water and wastewater have been IAWAI charges, shown separately on your invoice. Stormwater is still a council rate.' };
   const WATER = {
     'wellington-city': TIAKI, 'porirua-city': TIAKI, 'hutt-city': TIAKI, 'upper-hutt-city': TIAKI,
     'hamilton-city': IAWAI, 'waikato': IAWAI,
-    'selwyn': { by: 'Selwyn Water', drop: OLD, storm: OLD, note: 'Since 1 July 2026 Selwyn Water has billed drinking water and wastewater separately from your rates.', src: 'selwyn' },
-    'auckland': { by: 'Watercare', drop: false, note: 'Watercare bills drinking water and wastewater, so they were never in Auckland Council’s rates. The water line on the receipt is what the council itself put toward stormwater and water quality.' },
+    'selwyn': { by: 'Selwyn Water', from: 2027, storm: true, src: ['selwyn'], note: 'Since 1 July 2026 Selwyn Water has billed drinking water and wastewater separately from your rates.' },
+    'auckland': { by: 'Watercare', from: 0, note: 'Watercare bills drinking water and wastewater, so they were never in Auckland Council’s rates. The water line on the receipt is what the council itself put toward stormwater and water quality.' },
   };
+  Object.keys(WATER).forEach((id) => { WATER[id].drop = RAW.year < WATER[id].from; });
 
-  /* Rates Rebate Act 1973, section 3, with the amounts set by the Rates Rebate (Specified Amounts) Order 2026. */
-  const REBATE = { max: 830, base: 160, share: 2 / 3, per: 8, threshold: 33210, goldThreshold: 46400, perDependant: 500 };
+  /* Rates Rebate Act 1973, section 3. Everything here changes each 1 July. */
+  const REBATE = {
+    max: 830, base: 160, share: 2 / 3, per: 8, threshold: 33210, goldThreshold: 46400, perDependant: 500,
+    livedIn: '1 July 2026', applyBy: '30 June 2027', incomeYear: '1 April 2025 to 31 March 2026',
+    order: ['Rates Rebate (Specified Amounts) Order 2026', 'https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2026/84/en/latest/'],
+  };
   function rebate(rates, income, dependants, gold) {
     const limit = (gold ? REBATE.goldThreshold : REBATE.threshold) + REBATE.perDependant * dependants;
     const raw = (rates - REBATE.base) * REBATE.share - Math.floor(Math.max(0, income - limit) / REBATE.per);

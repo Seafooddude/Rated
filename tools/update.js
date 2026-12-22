@@ -37,9 +37,10 @@ async function exists(url) {
 async function latest(have) {
   const html = plain(await (await get(BASE + LIST)).text());
   const found = [...html.matchAll(LINK)].map((m) => ({ url: new URL(m[0], BASE + LIST), year: +m[1] })).sort((a, b) => b.year - a.year)[0];
-  if (found) { console.log('Found through the download page.'); return found; }
-  console.log(`The download page (${html.length} characters) shows no link, so checking the address directly.`);
+  if (found && found.year > have) { console.log('Found through the download page.'); return found; }
+  console.log(found ? 'The download page lists nothing newer. Checking the next address as well.' : `The download page (${html.length} characters) shows no link, so checking the address directly.`);
   if (await exists(BASE + direct(have + 1))) return { url: new URL(BASE + direct(have + 1)), year: have + 1 };
+  if (found) return found;
   /* Only trust "nothing new" if the pattern still works for the release we already have. */
   if (await exists(BASE + direct(have))) return { url: new URL(BASE + direct(have)), year: have };
   throw new Error('Stats NZ has moved the file. Download it by hand and put it in data/.');
@@ -48,10 +49,13 @@ async function latest(have) {
 (async () => {
   const have = read().year, files = fs.readdirSync(DATA).filter((f) => /\.(zip|csv)$/i.test(f)).map((f) => path.join(DATA, f));
   fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP);
+  if (files.length > 1) throw new Error('There is more than one file in data/. Leave only the newest.');
   let file = files[0], changed = false;
   if (!file && !process.argv.includes('--local')) {
     const found = await latest(have);
     console.log(`Stats NZ has ${found.year}; the site has ${have}.`);
+    /* Each release comes out around May of the following year. Speak up if one is months overdue. */
+    if (found.year === have && today > `${have + 2}-09-01`) throw new Error(`The year to June ${have + 1} should be out by now, but wasn't found. Check the Stats NZ page.`);
     if (found.year > have) {
       if (found.url.origin !== new URL(BASE).origin) throw new Error(`Unexpected download address: ${found.url}`);
       file = path.join(TMP, path.basename(found.url.pathname));

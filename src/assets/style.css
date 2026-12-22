@@ -478,3 +478,38 @@ table.data tbody th { white-space: normal; }
 .xt { top: calc(100% + 0.65rem); transform: translateX(-50%); }
 .axis-note { font-size: 0.8125rem; color: var(--mid); line-height: 1.4; margin: 0 0 0.6rem !important; }
 @media (max-width: 600px) { .chart { padding: 0.9rem 0.8rem 0.8rem; } .plot { height: 200px; } }
+
+/* ── Audit fixes ── */
+/* Amber on cream is too faint for a focus ring. */
+summary:focus-visible { outline-color: var(--black); }
+/* Large text: let rows wrap instead of pushing the page sideways. */
+.site-title { font-size: min(clamp(3.5rem, 12vw, 9rem), 22vw); }
+.input-row, .section-label-row, .receipt-total, .ded-row, .debt-row, .spark-foot { flex-wrap: wrap; }
+.input-row input { flex: 1 1 6rem; }
+.select-dark, .period-select { min-width: 0; max-width: 100%; }
+.deduction-toggles { grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr)) !important; }
+.spending-name { flex: 1 1 0; }
+.spending-row > summary > .spending-name > span, .spending-name { overflow-wrap: anywhere; }
+.footer-grid { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); }
+/* Captions wrap at the visible width even when the table scrolls. */
+.table-wrap { container-type: inline-size; }
+table.data > caption { display: block; width: 100cqw; }
+table.data th a, table.data td a { padding: 0.65rem 0.6rem; margin: -0.65rem -0.6rem; }
+@media (max-width: 600px) {
+  table.dense th:first-child { position: sticky; left: 0; max-width: 8.5rem; background: var(--cream); z-index: 1; }
+  table.dense thead th:first-child { background: var(--black); }
+}
+/* A tall form scrolls on its own beside the receipt, so its button stays reachable. */
+@media (min-width: 1080px) { .calc-layout.has-receipt .input-card { max-height: calc(100vh - 3rem); overflow-y: auto; } }
+
+@media print {
+  .site-header, .site-footer, .input-card, .skip-link, .share-toast, .btn-link, .period-select, .spending-chev, #receipt::before, #receipt::after { display: none !important; }
+  body, main, .panel, #receipt { background: #fff; }
+  main { display: block; padding: 0; }
+  .calc-layout.has-receipt { display: block; }
+  #receipt, .panel { border: 0; margin: 0 auto; }
+  .debt-block, .answer-box, table.data thead th { background: #fff; color: #000; border: 1px solid #000; }
+  .debt-title, .debt-row.highlight, .answer-box strong { color: #000; }
+  .spending-row, .deduction-block, .debt-block { break-inside: avoid; }
+  .spending-row > summary { min-height: 0; }
+}

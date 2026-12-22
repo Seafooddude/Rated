@@ -17,7 +17,7 @@ const OUT = path.join(__dirname, PREVIEW ? 'preview' : 'dist'), SRC = path.join(
 const STATUS = require('./data/status.json');
 const nice = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const { META, big, pct, fmt0 } = D;
-const Y = META.year, OLDWATER = D.WATER['wellington-city'].drop;
+const Y = META.year, OLDWATER = Object.values(D.WATER).some((w) => w.drop);
 /* A council reorganisation needs a person: stop rather than publish a page with no region. */
 D.COUNCILS.forEach((c) => { if (!c.regional && !D.REGION[c.id] && !D.UNITARY.includes(c.id)) throw new Error(`${c.name} is new: add it to REGION or UNITARY in src/assets/rates.js`); });
 Object.keys(D.REGION).concat(D.UNITARY).forEach((id) => { if (!D.byId[id]) throw new Error(`${id} is no longer in the data: update src/assets/rates.js`); });
@@ -25,7 +25,8 @@ Object.keys(D.REGION).concat(D.UNITARY).forEach((id) => { if (!D.byId[id]) throw
 const SOURCES = {
   stats: [`Stats NZ – Local authority financial statistics: Year ended June ${D.META.year}`, `https://www.stats.govt.nz/information-releases/local-authority-financial-statistics-year-ended-june-${D.META.year}/`],
   act: ['Rates Rebate Act 1973', 'https://legislation.govt.nz/act/public/1973/5/en/latest/'],
-  order: ['Rates Rebate (Specified Amounts) Order 2026', 'https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2026/84/en/latest/'],
+  order: D.REBATE.order,
+  khws: ['Kaikōura Hurunui Water Services – Annual budget 2026/27', 'https://khws.co.nz/wp-content/uploads/2026/09/KHWS-Annual-Plan-2026-27.pdf'],
   defs: ['Figure.NZ – Stats NZ activity definitions and data limitations', 'https://figure.nz/table/Ybjh1kZx9IADzuu6'],
   tiaki: ['Tiaki Wai – Explaining water services charges', 'https://www.tiakiwai.co.nz/about-us/news-and-media/news-and-media-2/explaining-water-services-charges'],
   iawai: ['Hamilton City Council – Understanding your rates', 'https://hamilton.govt.nz/property-rates-and-building/rates/understanding-your-rates'],
@@ -57,7 +58,10 @@ ${PREVIEW && home ? '<meta name="claude:search" content="Council rates calculato
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:locale" content="en_NZ">
 ${SITE ? `<meta property="og:url" content="${url}">\n<link rel="canonical" href="${url}">` : ''}
+${SITE ? `<meta property="og:image" content="${SITE}/preview.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Rated – see where your council rates go">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+<link rel="icon" href="~/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="~/favicon.svg">
+<link rel="apple-touch-icon" href="~/apple-touch-icon.png">
 <link rel="stylesheet" href="~/assets/style.css">
 ${jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
@@ -97,9 +101,9 @@ const cLink = (c) => `<a href="~/council/${c.id}/">${esc(c.name)}</a>`;
 const kLink = (k) => `<a href="~/spending/${k.slug}/">${esc(k.name)}</a>`;
 const growth = (id, from) => { const h = HIST[id]; return h[from] ? h[Y] / h[from] - 1 : null; };
 const pc = (x) => (x === null ? '–' : `${x > 0 ? '+' : ''}${(x * 100).toFixed(x > 1 ? 0 : 1)}%`);
+const moved = (x) => `${x < 0 ? 'fell' : 'rose'} ${pc(Math.abs(x)).replace('+', '')}`;
 const local = D.COUNCILS.filter((c) => !c.regional), regional = D.COUNCILS.filter((c) => c.regional);
 const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /* Line chart with a dollar axis from zero and a year axis. Labels are HTML placed by percentage,
    so they keep their size while the plot stretches to fit any screen. */
@@ -110,14 +114,14 @@ function spark(id, label) {
   const money = (v) => (v === 0 ? '$0' : top >= 1e6 ? `$${+(v / 1e6).toFixed(2)}b` : top >= 1000 ? `$${+(v / 1000).toFixed(2)}m` : `$${+v.toFixed(0)}k`);
   const yt = [], n = Math.round(top / step); for (let k = 0; k <= n; k++) yt.push(k * step);
   /* Whole decades or half-decades, plus the latest year; drop any tick that would crowd it. */
-  const gap = Y - y0 > 20 ? 10 : 5, xt = [Y]; for (let y = Math.ceil(y0 / gap) * gap; y <= Y - gap * 0.4; y += gap) xt.push(y);
+  const gap = Y - y0 > 20 ? 10 : 5, xt = [Y]; for (let y = Math.ceil(y0 / gap) * gap; y <= Y - gap * 0.6; y += gap) xt.push(y);
   const pts = ys.map((y) => `${X(y).toFixed(2)},${V(h[y]).toFixed(2)}`);
   return `<figure class="chart"><figcaption>${esc(label)}</figcaption>
 <div class="plot" role="img" aria-label="${esc(`${label}: from ${big(h[y0])} in ${y0} to ${big(h[Y])} in ${Y}`)}">
 ${yt.map((v) => `<span class="yt" style="top:${V(v).toFixed(2)}%">${money(v)}</span>`).join('')}${xt.map((y) => `<span class="xt" style="left:${X(y).toFixed(2)}%">${y}</span>`).join('')}
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${yt.map((v) => `<path class="${v ? 'grid' : 'axis'}" d="M0,${V(v).toFixed(2)}H100"/>`).join('')}<path class="axis" d="M0,0V100"/>${xt.map((y) => `<path class="axis" d="M${X(y).toFixed(2)},100v3"/>`).join('')}<path class="area" d="M0,100 L${pts.join(' L')} L100,100 Z"/><polyline points="${pts.join(' ')}"/></svg>
 <i style="left:100%;top:${V(h[Y]).toFixed(2)}%"></i></div>
-<p class="axis-note">Year ended June. Dollars of the day, not adjusted for inflation.${id === 'auckland' ? ' 2011 is a part year: the council began in November 2010.' : ''}</p>
+<p class="axis-note">Year ended June. Dollars of the day, not adjusted for inflation.${id === 'auckland' ? ' 2011 is a part year: the council began in November 2010.' : id === 'nz' ? ' Includes councils that have since merged.' : ''}</p>
 <p class="spark-foot"><span>${y0}: ${big(h[y0])}</span><span>${Y}: <strong>${big(h[Y])}</strong></span></p></figure>`;
 }
 
@@ -152,16 +156,18 @@ function home() {
     <div id="reg-council-wrap" hidden><label for="reg-council">Regional council</label><select class="select-light" id="reg-council"></select></div>
     <label for="reg-amount" id="reg-label" class="gap">Regional rates for the year</label>
     <input type="text" id="reg-amount" inputmode="decimal" placeholder="Annual amount">
-    <p class="field-help gap">Often a separate line on the same invoice. Leave it out of the council amount above.</p>
+    <p class="field-help gap">Enter the full year’s amount, even if your invoice is quarterly. Leave it out of the council amount above.</p>
+    <p class="input-note" id="reg-hint" role="status" hidden></p>
   </div>
   <div class="field-row" id="water-row">
     <p class="field-help" id="water-note"></p>
     <label for="water-amount">Water bill for the year (optional)</label>
     <input type="text" id="water-amount" inputmode="decimal" placeholder="Annual amount">
+    <p class="input-note" id="water-hint" role="status" hidden>That doesn’t look like an amount, so it isn’t on the receipt.</p>
   </div>
   <div class="field-row" id="rebate-row">
-    <label for="rb-income">Household income before tax, last tax year</label>
-    <input type="text" id="rb-income" inputmode="decimal" placeholder="Yours plus your partner’s or joint owner’s">
+    <label for="rb-income">Your income before tax, ${R.incomeYear}</label>
+    <input type="text" id="rb-income" inputmode="decimal" placeholder="Include your partner or joint owner">
     <label for="rb-deps" class="gap">Dependants</label>
     <select class="select-light" id="rb-deps">${[0, 1, 2, 3, 4, 5, 6].map((n) => `<option>${n}</option>`).join('')}</select>
     <label class="check"><input type="checkbox" id="rb-gold"> I have a SuperGold Card</label>
@@ -171,13 +177,13 @@ function home() {
   <p class="privacy-line" id="privacy-line"><strong>Private by design.</strong> Everything is worked out in your browser. Nothing you enter is stored or sent. <a href="~/privacy/">Privacy</a></p>
 </form>
 
-<section id="receipt" aria-labelledby="receipt-title" tabindex="-1" hidden>
+<section id="receipt" aria-labelledby="receipt-title" aria-describedby="period-total-label total-rates" tabindex="-1" hidden>
   <p class="sr-only" id="receipt-live" role="status" aria-live="polite" aria-atomic="true"></p>
   <div class="receipt-header"><div class="receipt-org" id="receipt-org"></div><h2 class="receipt-title" id="receipt-title">RATES RECEIPT</h2><div class="receipt-year">Your bill, split the way the council used rates in ${META.dataYear}</div></div>
   <div class="receipt-body">
     <div class="debt-block"><div class="debt-title">The council’s books, ${META.dataYear}</div>
       <div class="debt-row"><span>Debt (${META.dataYearEnded})</span><span id="debt-total"></span></div>
-      <div class="debt-row"><span>Operating income that came from rates</span><span id="debt-share"></span></div>
+      <div class="debt-row" id="debt-share-row"><span>Operating income that came from rates</span><span id="debt-share"></span></div>
       <div class="debt-row highlight"><span>Interest paid in the year</span><span id="debt-interest"></span></div></div>
     <div class="section-label-row"><h3 class="section-label" style="font-weight:700">Where your rates go</h3>
       <select id="receipt-period" class="period-select" aria-label="Show amounts per period"><option value="1">Annual</option><option value="4">Quarterly</option><option value="12">Monthly</option><option value="26">Fortnightly</option><option value="52">Weekly</option></select></div>
@@ -193,10 +199,10 @@ function home() {
       <p class="ded-note" id="water-text"></p>
       <p class="ded-note" id="water-storm" hidden>Stats NZ counts stormwater with wastewater, so it can’t be shown on its own. The part of your rates that pays for it is spread across the other lines.</p></div>
     <div class="deduction-block" id="rebate-block" hidden><div class="ded-title">Rates rebate ${META.ratingYear}, per year</div>
-      <p class="ded-note" id="rb-missing">Enter your household income to see an estimate.</p>
+      <p class="ded-note" id="rb-missing">Enter your income to see an estimate.</p>
       <div id="rb-figures" hidden>${row('Rates and water bill counted', '', '', 'rb-base')}${row('Estimated rebate', '', '', 'rb-amount')}${row('Left to pay', '', '', 'rb-after', ' total')}</div>
       <p class="ded-note" id="rb-old" hidden><strong>These are ${META.ratingYear} amounts.</strong> New ones apply each 1 July, so check with your council.</p>
-      <p class="ded-note">Up to ${fmt0(R.max)}, for the home you own and lived in on 1 July 2026. Apply to your council by 30 June 2027. The council’s decision is final, not this estimate.</p></div>
+      <p class="ded-note">Up to ${fmt0(R.max)}, for the home you own and lived in on ${R.livedIn}. Apply to your council by ${R.applyBy}. The council’s decision is final, not this estimate.</p></div>
     <p class="receipt-disclaimer"><strong>Unofficial estimate.</strong> It shows proportions, not a trace of your own dollars. Your property may pay targeted rates that others don’t. <a href="~/methodology/">How this is calculated</a></p>
   </div>
 </section>
@@ -205,26 +211,26 @@ function home() {
 
 /* ── council pages ── */
 function councilPage(c) {
-  const s = D.shares(c), t = D.total(c), per = D.split(100, s.rows.map((r) => r.m)), nz = D.shares(D.NZ);
+  const s = D.shares(c), t = D.total(c), nz = D.shares(D.NZ);
   const nzPct = (id) => (nz.rows.find((r) => r.id === id) || { pct: 0 }).pct;
-  const regs = D.REGION[c.id], top = s.rows.slice(0, 3), w = D.WATER[c.id], g1 = growth(c.id, Y - 1), g10 = growth(c.id, Y - 10);
+  const regs = D.REGION[c.id], top = s.rows.slice().sort((a, b) => b.pct - a.pct).slice(0, 3), w = D.WATER[c.id], g1 = growth(c.id, Y - 1), g10 = growth(c.id, Y - 10);
   const near = c.regional ? local.filter((x) => (D.REGION[x.id] || []).includes(c.id)) : regs ? local.filter((x) => x !== c && (D.REGION[x.id] || [])[0] === regs[0]) : local.filter((x) => x !== c && D.UNITARY.includes(x.id));
   page(`council/${c.id}/`, {
-    title: `Where ${c.name} Rates Go | Rated NZ`,
-    description: `${c.name} collected ${big(t)} in rates in ${META.dataYear}. The biggest share, ${pct(top[0].pct)}, went to ${lc(top[0].cat.name)}. See the full split and history.`,
+    title: `Where ${c.name} Rates Go | Rated`,
+    description: `How ${c.name} used ${big(t)} of rates in ${META.dataYear}: ${pct(top[0].pct)} went to ${top[0].cat.prose}. Full split, history and debt.`,
     crumbs: [['Compare councils', 'councils/'], [c.name, '']],
     main: `<h1>Where ${esc(c.name)} rates go</h1>
-<div class="answer-box">Of every $100 in rates, ${list(top.map((r) => `<strong>$${per[s.rows.indexOf(r)].toFixed(0)}</strong> went to ${lc(esc(r.cat.name)).replace(/&amp;amp;/g, '&amp;')}`))} in ${META.dataYear}.</div>
+<div class="answer-box">Of every $100 in rates, ${list(top.map((r) => `<strong>$${Math.round(r.pct * 100)}</strong> went to ${r.cat.prose}`))} in ${META.dataYear}.</div>
 ${w ? `<p>${esc(w.note)}${w.drop ? ' The figures below are from before that change, so they include water.' : ''}</p>` : ''}
 ${c.regional ? '' : `<p><a class="btn-link" href="~/#${c.id}">Split your own bill</a></p>`}
 <h2>The full split</h2>
-${table(`${c.name} rates by service, ${META.dataYear}`, ['Service', 'Rates ($m)', 'Share', c.regional ? 'Per $100' : 'NZ share'], s.rows.map((r, i) => [`${kLink(r.cat)}<span class="bar" style="width:${(r.pct / s.rows.reduce((a, x) => Math.max(a, x.pct), 0) * 100).toFixed(1)}%"></span>`, bigM(r.m), pct(r.pct), c.regional ? '$' + per[i].toFixed(2) : pct(nzPct(r.id))]).concat([['<strong>Total rates</strong>', `<strong>${bigM(t)}</strong>`, '<strong>100%</strong>', '']]))}
+${table(`${c.name} rates by service, ${META.dataYear}`, ['Service', 'Rates ($m)', 'Share', c.regional ? 'Per $100' : 'NZ share'], s.rows.map((r, i) => [`${kLink(r.cat)}<span class="bar" style="width:${(r.pct / s.rows.reduce((a, x) => Math.max(a, x.pct), 0) * 100).toFixed(1)}%"></span>`, bigM(r.m), pct(r.pct), c.regional ? '$' + (r.pct * 100).toFixed(2) : pct(nzPct(r.id))]).concat([['<strong>Total rates</strong>', `<strong>${bigM(t)}</strong>`, '<strong>100%</strong>', '']]))}
 ${s.none.length ? `<p class="meta">No rates recorded for: ${esc(s.none.join('; '))}. Councils choose how to code their spending, so this can mean the money sits on another line or comes from fees.</p>` : ''}
 <h2>Rates collected over time</h2>
 ${spark(c.id, `Total rates collected by ${c.name}`)}
-<p>Total rates rose ${pc(g1).replace('+', '')} in the latest year${g10 !== null ? ` and ${pc(g10).replace('+', '')} over ten years` : ''}. That is the council’s whole rates take, before inflation. It includes new properties and businesses, so a single household’s bill will have moved differently.</p>
+<p>Total rates ${moved(g1)} in the latest year${g10 !== null ? ` and ${moved(g10)} over ten years` : ''}. That is the council’s whole rates take, before inflation. It includes new properties and businesses, so a single household’s bill will have moved differently.</p>
 <h2>Debt</h2>
-<p>The council had ${big(c.debt)} of debt at ${META.dataYearEnded} and paid ${big(c.interest)} in interest that year. Rates made up ${Math.round(t / c.income * 100)}% of its operating income.</p>
+<p>The council had ${big(c.debt)} of debt at ${META.dataYearEnded} and paid ${big(c.interest)} in interest that year. Rates made up ${Math.round(t / c.income * 100)}% of its operating income.${c.id === 'auckland' ? ' That counts Auckland Council alone. Auckland Transport’s income is reported separately, so don’t compare it with other councils.' : ''}</p>
 ${regs ? `<h2>Your regional council</h2><p>Properties here also pay rates to ${list(regs.slice(0, 1).map((id) => cLink(D.byId[id])))}${regs.length > 1 ? `, or in some parts of the district to ${list(regs.slice(1).map((id) => cLink(D.byId[id]))).replace(/ and /, ' or ')}` : ''}.</p>` : ''}
 <h2>${c.regional ? 'Councils in this region' : regs ? 'Nearby councils' : 'Other councils that also do the regional job'}</h2>
 <ul class="council-list">${near.map((x) => `<li>${cLink(x)}</li>`).join('')}</ul>
@@ -238,7 +244,7 @@ function hub() {
     title: 'Compare NZ Council Rates | Rated', description: `Rates collected by all ${D.COUNCILS.length} New Zealand councils in ${META.dataYear}, how fast they have grown, and what each spends most on.`,
     crumbs: [['Compare councils', '']],
     main: `<h1>Compare councils</h1>
-<div class="answer-box">New Zealand’s ${D.COUNCILS.length} councils collected <strong>${big(HIST.nz[Y])}</strong> in rates in ${META.dataYear}, up <strong>${pc(growth('nz', Y - 1)).slice(1)}</strong> in a year and <strong>${pc(growth('nz', Y - 10)).slice(1)}</strong> over ten years.</div>
+<div class="answer-box">New Zealand’s ${D.COUNCILS.length} councils collected <strong>${big(HIST.nz[Y])}</strong> in rates in ${META.dataYear}. The total <strong>${moved(growth('nz', Y - 1))}</strong> in a year and <strong>${moved(growth('nz', Y - 10))}</strong> over ten years.</div>
 <p>Growth is in each council’s total rates take, before inflation. It includes new properties, so fast-growing districts look higher than their household bills would.</p>
 ${spark('nz', 'Rates collected by all councils')}
 <h2>City, district and unitary councils</h2>${table('City, district and unitary councils', head, rows(local), 'dense')}
@@ -250,7 +256,7 @@ function spending() {
   const nz = D.shares(D.NZ);
   page('spending/', {
     title: 'What Council Rates Pay For in NZ | Rated', description: `How ${big(HIST.nz[Y])} of council rates was split across New Zealand in ${META.dataYear}.`, crumbs: [['What rates pay for', '']],
-    main: `<h1>What council rates pay for</h1><div class="answer-box">Across all councils, <strong>${pct(nz.rows[0].pct)}</strong> of rates went to ${lc(esc(nz.rows[0].cat.name))} and <strong>${pct(nz.rows[1].pct)}</strong> to ${lc(esc(nz.rows[1].cat.name))} in ${META.dataYear}.</div>
+    main: `<h1>What council rates pay for</h1><div class="answer-box">Across all councils, <strong>${pct(nz.rows[0].pct)}</strong> of rates went to ${nz.rows[0].cat.prose} and <strong>${pct(nz.rows[1].pct)}</strong> to ${nz.rows[1].cat.prose} in ${META.dataYear}.</div>
 ${table(`All councils’ rates by service, ${META.dataYear}`, ['Service', 'Rates', 'Share'], nz.rows.map((r) => [`${kLink(r.cat)}<span class="bar" style="width:${(r.pct / nz.rows[0].pct * 100).toFixed(1)}%"></span>`, big(r.m), pct(r.pct)]))}
 <p class="meta">Source: ${src('stats')}.</p>` });
   D.CATEGORIES.forEach((k) => {
@@ -259,25 +265,28 @@ ${table(`All councils’ rates by service, ${META.dataYear}`, ['Service', 'Rates
     const rk = (cs) => cs.map((c) => [c, share(c)]).filter((x) => x[1].m > 0).sort((a, b) => b[1].pct - a[1].pct);
     const L = rk(local), G = rk(regional), row = ([c, r]) => [cLink(c), big(r.m), pct(r.pct)];
     page(`spending/${k.slug}/`, {
-      title: `How Much of My Rates Goes to ${k.name}? | Rated NZ`, description: `${pct(all.pct)} of New Zealand council rates went to ${lc(k.name)} in ${META.dataYear}. See how every council compares.`,
+      title: `How much of my rates goes to ${k.prose}?`, description: `${pct(all.pct)} of New Zealand council rates went to ${k.prose} in ${META.dataYear}. See how every council compares.`,
       crumbs: [['What rates pay for', 'spending/'], [k.name, '']],
-      main: `<h1>How much of my rates goes to ${lc(esc(k.name))}?</h1>
+      main: `<h1>How much of my rates goes to ${k.prose}?</h1>
 <div class="answer-box"><strong>${pct(all.pct)}</strong> of all council rates, or ${big(all.m)} in ${META.dataYear}.${all.pct * 4000 >= 1 ? ` On a $4,000 bill that is about <strong>${fmt0(all.pct * 4000)}</strong> at the national average.` : ''}</div>
 <p>${esc(k.detail)}</p>
-<p>Councils code their spending differently, so a very high or low share can reflect bookkeeping as much as priorities.${k.id === 'water' ? ` Auckland is low because Watercare bills drinking water and wastewater itself. Several other councils moved water off the rates bill on 1 July 2026${OLDWATER ? ', after these figures' : ''}.` : ''}</p>
+<p>Councils code their spending differently, so a very high or low share can reflect bookkeeping as much as priorities.${k.id === 'water' ? ` Auckland is low because Watercare bills drinking water and wastewater itself. Several other councils moved water out of their rates on 1 July 2026${OLDWATER ? ', after these figures' : ''}.` : ''}</p>
 ${table('City, district and unitary councils, highest share first', ['Council', 'Rates', 'Share'], L.map(row))}
-${L.length < local.length ? `<p class="meta">${local.length - L.length} recorded no rates for this.</p>` : ''}
+${L.length < local.length ? `<p class="meta">${local.length - L.length === 1 ? '1 council' : `${local.length - L.length} councils`} recorded no rates for this.</p>` : ''}
 ${G.length ? table('Regional councils, highest share first', ['Council', 'Rates', 'Share'], G.map(row)) : ''}
 <p class="meta">Source: ${src('stats')}.</p>` });
   });
 }
 
+/* Councils that moved water out of rates, grouped by who charges for it now. */
+const shortName = (id) => ({ 'hutt-city': 'Lower Hutt', waikato: 'Waikato District' }[id] || D.byId[id].name.replace(/ (City|District) Council$/, ''));
+const movers = [...new Set(Object.values(D.WATER).filter((w) => w.from))].map((w) => [w.by, w, Object.keys(D.WATER).filter((id) => D.WATER[id] === w).map(shortName)]);
 const FAQ = [
   ['How does Rated work out where my rates go?', `It takes your bill and splits it in the same proportions your council used its rates in ${META.dataYear}, the latest year Stats NZ has published. If 20% of the council’s rates went to roads, 20% of your bill is shown as roads.`],
   ['Can it tell me what my rates will be?', 'No. Your bill depends on your property’s value and your council’s own rates and charges. Use the amount on your rates notice, or your council’s property search.'],
   ['Should I include regional council rates?', 'Turn on “Regional rates” and enter them separately. Regional councils spend on different things, such as buses and flood protection, so they get their own section.'],
-  ['Why is water missing from my receipt?', 'In Wellington, Porirua, Lower Hutt, Upper Hutt, Hamilton, Waikato District and Selwyn, water became a separate charge on 1 July 2026. In Auckland, Watercare bills for it. You can turn the setting off if you are splitting an older bill.'],
-  ['Who can get a rates rebate?', `People on lower incomes who own and live in their home. For ${META.ratingYear} the most you can get is ${fmt0(D.REBATE.max)}. It starts to reduce above ${fmt0(D.REBATE.threshold)} of household income, or ${fmt0(D.REBATE.goldThreshold)} with a SuperGold Card.`],
+  ['Why is water missing from my receipt?', `In ${list(movers.map(([, , names]) => names).flat())}, water became a separate charge on 1 July 2026.${OLDWATER ? ' You can turn the setting off if you are splitting an older bill.' : ''} In Auckland, Watercare bills drinking water and wastewater, so the water line shows only what the council itself spends.`],
+  ['Who can get a rates rebate?', `People on lower incomes who own and live in their home, including most retirement village residents. For ${META.ratingYear} the most you can get is ${fmt0(D.REBATE.max)}. It can start to reduce once your income, plus that of a partner or joint owner living with you, passes ${fmt0(D.REBATE.threshold)}, or ${fmt0(D.REBATE.goldThreshold)} with a SuperGold Card. Each dependant adds ${fmt0(D.REBATE.perDependant)} to that limit.`],
   ['Is this official?', 'No. Rated is independent and is not connected to any council, Stats NZ or the Government.'],
 ];
 function info() {
@@ -293,19 +302,19 @@ function info() {
 <h2>What it can’t tell you</h2>
 <ul><li><strong>It’s an older year.</strong> The split is for the year to ${META.dataYearEnded}. Councils have set new budgets since.</li>
 <li><strong>It’s an average.</strong> Targeted rates, such as a sewer charge you may not pay, are spread across everyone.</li>
-<li><strong>Coding differs.</strong> General rates aren’t always allocated by the council itself.${['parks', 'culture'].every((k) => !D.shares(D.byId.hastings).rows.some((r) => r.id === k)) ? ' Hastings, for example, records nothing under parks or libraries and a large amount under community development.' : ''}</li>
-<li><strong>Running costs are different from rates.</strong> The cost in each drop-down is met from all income, including fees and grants, and can be higher or lower than the rates put toward it. Overheads are often recorded under “Other”. Auckland’s are left out because Auckland Transport reports separately.</li>
+<li><strong>Coding differs.</strong> Councils don’t all assign general rates to activities the same way.${['parks', 'culture'].every((k) => !D.shares(D.byId.hastings).rows.some((r) => r.id === k)) ? ' Hastings, for example, records nothing under parks or libraries and a large amount under community development.' : ''}</li>
+<li><strong>Running costs are different from rates.</strong> The cost in each drop-down is met from all income, including fees and grants, and can be higher or lower than the rates put toward it. Overheads are often recorded under “Other”. Running costs aren’t shown for Auckland, because Auckland Transport reports separately.</li>
 <li><strong>GST.</strong> Bills include 15% GST. The council figures don’t, but the proportions are the same.</li></ul>
 <h2>Water</h2>
-<p>Some councils moved water off the council rates bill on 1 July 2026${OLDWATER ? ', after the year these figures cover. For those, Rated leaves water out of the split and shares your bill across everything else:' : '. The figures already reflect that:'}</p>
-<ul><li>Wellington, Porirua, Hutt and Upper Hutt, now billed by Tiaki Wai (${src('tiaki')})</li><li>Hamilton and Waikato District, now IAWAI charges (${src('iawai')}; ${src('waikato')})</li><li>Selwyn, now billed by Selwyn Water (${src('selwyn')})</li></ul>
-<p>Hamilton, Waikato and Selwyn still charge for stormwater through rates. Stats NZ counts it with wastewater, so Rated can’t separate it.</p>
-<p>Waipā, South Waikato, Waitomo, Matamata-Piako, Hurunui and Kaikōura have also handed water to new organisations, but the councils still do the billing for now (${src('ww')}). Water stays in the split for them unless you switch it off.</p>
+<p>Some councils moved water out of council rates on 1 July 2026${OLDWATER ? ', after the year these figures cover. For those, Rated leaves water out of the split and shares your bill across everything else:' : '. The figures already reflect that:'}</p>
+<ul>${movers.map(([by, w, names]) => `<li>${list(names)}: now ${by} charges (${w.src.map(src).join('; ')})</li>`).join('')}</ul>
+<p>Stormwater stayed with the council in ${list(movers.filter(([, w]) => w.storm).map(([, , names]) => names).flat())}. Stats NZ counts it with wastewater, so Rated can’t show it on its own.</p>
+<p>Waipā, South Waikato, Waitomo, Matamata-Piako, Hurunui and Kaikōura have also handed water to new organisations, but the councils still do the billing for now (${src('ww')}; ${src('khws')}). Water stays in the split for them unless you switch it off.</p>
 <h2>Rates rebate</h2>
-<p>Two-thirds of your rates above ${fmt0(D.REBATE.base)}, less $1 for every $${D.REBATE.per} of income over the threshold, up to ${fmt0(D.REBATE.max)}. The threshold is ${fmt0(D.REBATE.threshold)}, or ${fmt0(D.REBATE.goldThreshold)} with a SuperGold Card, plus ${fmt0(D.REBATE.perDependant)} for each dependant. Regional rates and charges from the new water organisations count too.</p>
+<p>Two-thirds of your rates above ${fmt0(D.REBATE.base)}, less $1 for every $${D.REBATE.per} of income over the threshold, up to ${fmt0(D.REBATE.max)}. The threshold is ${fmt0(D.REBATE.threshold)}, or ${fmt0(D.REBATE.goldThreshold)} with a SuperGold Card, plus ${fmt0(D.REBATE.perDependant)} for each dependant. Regional rates and charges from the new water organisations count too. Income is yours plus that of a partner or joint owner living with you, for ${D.REBATE.incomeYear}.</p>
 ${S('act', 'order')}
 <h2>Council figures</h2>${S('stats', 'defs')}
-<p>Growth and history figures are total rates collected, not adjusted for inflation. Auckland starts in 2011, when the council was formed. Figures for 2024 and 2025 include Stats NZ estimates for a few councils whose data was unavailable, based on their annual plans.</p>` });
+<p>Growth and history figures are total rates collected, not adjusted for inflation. Auckland starts with the part year to June 2011, because the council was formed in November 2010. The national graph includes councils that have since merged. Figures for 2024 and 2025 include Stats NZ estimates for a few councils whose data was unavailable, based on their annual plans.</p>` });
   const title = 'About Rated | Rated';
   page('about/', { title, description: 'Rated is an independent project showing New Zealanders where their council rates go. Not affiliated with any council, Stats NZ or the Government.', crumbs: [['About', '']],
     jsonld: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: title, ...(SITE && { url: SITE + '/about/' }), inLanguage: 'en-NZ', dateModified: STATUS.updated }],
@@ -324,7 +333,7 @@ ${EMAIL ? `<li>Email: <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a></li>` : '
 </ul>` });
   page('privacy/', { title: 'Privacy: Rated Doesn’t Store What You Enter | Rated', description: 'Rated splits your rates bill in your browser. The amounts you enter are never stored, logged or sent to a server. No accounts, cookies or tracking.', crumbs: [['Privacy', '']],
     main: `<h1>Privacy</h1>
-<div class="answer-box"><strong>Nothing you enter is stored.</strong> Your rates, water bill and household income are used in your browser and are never saved, logged or sent anywhere by Rated.</div>
+<div class="answer-box"><strong>Nothing you enter is stored.</strong> Your rates, water bill and income are used in your browser and are never saved, logged or sent anywhere by Rated.</div>
 <h2>How it works</h2>
 <ul>
 <li><strong>Calculation happens on your device.</strong> The receipt is made by JavaScript running in your browser. There is no server that receives your amounts.</li>
@@ -343,10 +352,17 @@ ${EMAIL ? `<h2>If you email us</h2>
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(SRC, 'assets'), path.join(OUT, 'assets'), { recursive: true });
-fs.copyFileSync(path.join(SRC, 'favicon.svg'), path.join(OUT, 'favicon.svg'));
+['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'preview.png'].forEach((f) => fs.copyFileSync(path.join(SRC, f), path.join(OUT, f)));
 home(); hub(); D.COUNCILS.forEach(councilPage); spending(); info();
 if (!PREVIEW) {
-  fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="en-NZ"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Rated</title><body style="background:#0a0a0a;color:#f5f0e8;font:700 1.1rem/1.6 Helvetica,Arial,sans-serif;text-align:center;padding:20vh 1rem"><h1>Page not found</h1><p>That page isn’t here. Check the address, or go back to the page you came from.</p></body></html>`);
+  fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="en-NZ"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Rated</title><body style="background:#0a0a0a;color:#f5f0e8;font:700 1.1rem/1.6 Helvetica,Arial,sans-serif;text-align:center;padding:20vh 1rem"><main><h1>Page not found</h1><p>That page isn’t here.</p><p><a style="color:#9cc4ff" href="${SITE || ''}/">Go to the rates calculator</a></p></main></body></html>`);
+  /* Read by Cloudflare. Inline styles are used throughout; scripts only ever come from the site itself. */
+  fs.writeFileSync(path.join(OUT, '_headers'), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+`);
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ''}`);
   if (SITE) fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${SITE}/${p}</loc><lastmod>${STATUS.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 }

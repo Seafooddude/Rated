@@ -21,19 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-
-      - name: Remind about the 1 July changes
-        if: github.event_name == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TZ: Pacific/Auckland
-        run: |
-          if [ "$(date +%m)" = "07" ] && [ "$(date +%-d)" -le 7 ]; then
-            gh issue create --title "Yearly check: rates rebate and water billing" --body "In src/assets/rates.js: update the REBATE amounts, ratingYear and ratingYearEnds, and add any council that has moved water off its rates bill to WATER. In build.js: update the rebate order link and the two dates in the rebate note."
-          fi
 
       - name: Look for new figures
         run: node tools/update.js ${{ github.event_name == 'push' && '--local' || '' }}
@@ -43,4 +35,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A src data
-          git diff --cached --quiet || { git commit -m "Update council figures" && git push; }
+          git diff --cached --quiet || { git commit -m "Update council figures" && git pull --rebase origin main && git push; }
+
+      - name: Remind about the 1 July changes
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: Pacific/Auckland
+        run: |
+          title="Yearly check $(date +%Y): rates rebate and water billing"
+          if [ "$(date +%m)" = "07" ] && [ "$(date +%-d)" -le 7 ] && ! gh issue list --state all --limit 100 --json title -q '.[].title' | grep -qxF "$title"; then
+            gh issue create --title "$title" --body-file .github/july-check.md
+          fi

@@ -1,11 +1,11 @@
 /*
- * Rated – categories, council settings, rates rebate and the calculation engine.
+ * Rates Mate – categories, council settings, rates rebate and the calculation engine.
  * Used by the browser and by build.js, so every number on the site comes from one place.
  * Council figures live in ratesdata.js, which tools/extract-data.js generates from the Stats NZ CSV.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./ratesdata.js'));
-  else root.Rated = factory(root.RatesRaw);
+  else root.RatesMate = factory(root.RatesRaw);
 })(typeof self !== 'undefined' ? self : this, function (RAW) {
   'use strict';
 

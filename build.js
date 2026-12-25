@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
- * Rated – static site builder.   node build.js  →  ./dist
- *   RATED_SITE=https://example.co.nz        adds canonical links, social tags and sitemap.xml
+ * Rates Mate – static site builder.   node build.js  →  ./dist
+ *   RATED_SITE=https://example.co.nz        overrides HOME below (used for canonical links, social tags and sitemap.xml)
  *   RATED_CONTACT_EMAIL=you@example.co.nz   adds a contact address to the about and privacy pages
  *   RATED_PREVIEW=1                         writes explicit index.html links, for hosts without directory indexes
  * Links are relative, so dist/ works at a domain root or in a folder such as taxed.co.nz/rates/.
@@ -9,7 +9,9 @@
 const fs = require('fs'), path = require('path');
 const D = require('./src/assets/rates.js');
 const HIST = require('./src/history.json');
-const SITE = (process.env.RATED_SITE || '').replace(/\/$/, '');
+/* Where the site lives. Change this if you connect your own domain; a RATED_SITE variable overrides it. */
+const HOME = 'https://rated.tjdunseath.workers.dev';
+const SITE = (process.env.RATED_SITE || (process.env.RATED_PREVIEW ? '' : HOME)).replace(/\/$/, '');
 const EMAIL = process.env.RATED_CONTACT_EMAIL || '';
 const PREVIEW = !!process.env.RATED_PREVIEW;
 const IX = PREVIEW ? 'index.html' : '';
@@ -43,7 +45,7 @@ function page(p, { title, description, main, home, scripts = [], jsonld = [], cr
   const up = '../'.repeat(p.split('/').length - 1);
   const url = `${SITE}/${p}`;
   const fix = (h) => h.replace(/(href|src)="~\/([^"#]*)(#[^"]*)?"/g, (m, a, t, f) => `${a}="${(up + t + (t === '' || t.endsWith('/') ? IX : '')) || './'}${f || ''}"`);
-  const nav = crumbs ? `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="~/">Rated</a>${crumbs.map((c, i) => ' › ' + (i < crumbs.length - 1 ? `<a href="~/${c[1]}">${esc(c[0])}</a>` : `<span aria-current="page">${esc(c[0])}</span>`)).join('')}</nav>` : '';
+  const nav = crumbs ? `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="~/">Rates Mate</a>${crumbs.map((c, i) => ' › ' + (i < crumbs.length - 1 ? `<a href="~/${c[1]}">${esc(c[0])}</a>` : `<span aria-current="page">${esc(c[0])}</span>`)).join('')}</nav>` : '';
   const html = fix(`<!DOCTYPE html>
 <html lang="en-NZ">
 <head>
@@ -58,7 +60,7 @@ ${PREVIEW && home ? '<meta name="claude:search" content="Council rates calculato
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:locale" content="en_NZ">
 ${SITE ? `<meta property="og:url" content="${url}">\n<link rel="canonical" href="${url}">` : ''}
-${SITE ? `<meta property="og:image" content="${SITE}/preview.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Rated – see where your council rates go">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+${SITE ? `<meta property="og:image" content="${SITE}/preview.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Rates Mate – see where your council rates go">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="icon" href="~/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="~/favicon.svg">
 <link rel="apple-touch-icon" href="~/apple-touch-icon.png">
@@ -68,7 +70,7 @@ ${jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).repl
 <body data-ix="${IX}">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
-  ${home ? '<div class="site-title" role="img" aria-label="Rated">RATED</div>\n  <h1 class="subtitle">See where your council rates go</h1>' : '<a class="site-title" href="~/" aria-label="Rated – home">RATED</a>\n  <p class="subtitle">See where your council rates go</p>'}
+  ${home ? '<div class="site-title" role="img" aria-label="Rates Mate">RATES MATE</div>\n  <h1 class="subtitle">See where your council rates go</h1>' : '<a class="site-title" href="~/" aria-label="Rates Mate – home">RATES MATE</a>\n  <p class="subtitle">See where your council rates go</p>'}
 </header>
 <main id="main">
 ${home ? main : `<article class="panel prose">\n${nav}\n${main}\n</article>`}
@@ -80,7 +82,7 @@ ${home ? main : `<article class="panel prose">\n${nav}\n${main}\n</article>`}
     <div class="footer-col"><h2 class="footer-head">The data</h2><ul>
       <li><a href="~/methodology/">Data &amp; methodology</a></li><li><a href="~/faq/">FAQ</a></li></ul></div>
     <div class="footer-col"><h2 class="footer-head">About</h2><ul>
-      <li><a href="~/about/">About Rated</a></li><li><a href="~/privacy/">Privacy</a></li><li><button type="button" class="share-btn" id="share-btn">Share this page</button></li></ul></div>
+      <li><a href="~/about/">About Rates Mate</a></li><li><a href="~/privacy/">Privacy</a></li><li><button type="button" class="share-btn" id="share-btn">Share this page</button></li></ul></div>
   </nav>
 </footer>
 <div class="share-toast" id="share-toast" role="status" aria-live="polite"></div>
@@ -133,10 +135,10 @@ function home() {
   const R = D.REBATE;
   page('', {
     home: true, scripts: ['ratesdata.js', 'rates.js', 'app.js'],
-    title: 'Rated - See Where Your Council Rates Go | NZ Rates Calculator',
+    title: 'Rates Mate - See Where Your Council Rates Go | NZ Rates Calculator',
     description: `Pick your council, enter your rates bill and get an itemised receipt: roads, water, parks, libraries and more. All ${D.COUNCILS.length} New Zealand councils. Free and private.`,
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Rated – NZ rates receipt', ...(SITE && { url: SITE + '/' }), applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true, inLanguage: 'en-NZ', dateModified: STATUS.updated, author: { '@type': 'Person', name: 'Tyler Dunseath' } }],
-    main: `<noscript><p class="noscript">Rated needs JavaScript to make your receipt. You can still see every council’s split on the <a href="~/councils/">compare councils</a> page.</p></noscript>
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Rates Mate – NZ rates receipt', ...(SITE && { url: SITE + '/' }), applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true, inLanguage: 'en-NZ', dateModified: STATUS.updated, author: { '@type': 'Person', name: 'Tyler Dunseath' } }],
+    main: `<noscript><p class="noscript">Rates Mate needs JavaScript to make your receipt. You can still see every council’s split on the <a href="~/councils/">compare councils</a> page.</p></noscript>
 <div class="calc-layout" id="calc-layout">
 <form class="input-card" id="calc-form" novalidate autocomplete="off">
   <label class="input-label" for="council">Your city or district council</label>
@@ -216,7 +218,7 @@ function councilPage(c) {
   const regs = D.REGION[c.id], top = s.rows.slice().sort((a, b) => b.pct - a.pct).slice(0, 3), w = D.WATER[c.id], g1 = growth(c.id, Y - 1), g10 = growth(c.id, Y - 10);
   const near = c.regional ? local.filter((x) => (D.REGION[x.id] || []).includes(c.id)) : regs ? local.filter((x) => x !== c && (D.REGION[x.id] || [])[0] === regs[0]) : local.filter((x) => x !== c && D.UNITARY.includes(x.id));
   page(`council/${c.id}/`, {
-    title: `Where ${c.name} Rates Go | Rated`,
+    title: `Where ${c.name} Rates Go | Rates Mate`,
     description: `How ${c.name} used ${big(t)} of rates in ${META.dataYear}: ${pct(top[0].pct)} went to ${top[0].cat.prose}. Full split, history and debt.`,
     crumbs: [['Compare councils', 'councils/'], [c.name, '']],
     main: `<h1>Where ${esc(c.name)} rates go</h1>
@@ -241,7 +243,7 @@ function hub() {
   const rows = (cs) => cs.map((c) => { const s = D.shares(c), a = s.rows.reduce((p, r) => (r.pct > p.pct ? r : p)); return [cLink(c), big(D.total(c)), pc(growth(c.id, Y - 1)), pc(growth(c.id, Y - 10)), `${esc(a.cat.name)} (${Math.round(a.pct * 100)}%)`]; });
   const head = ['Council', `Rates ${META.dataYear}`, '1 year', '10 years', 'Biggest line'];
   page('councils/', {
-    title: 'Compare NZ Council Rates | Rated', description: `Rates collected by all ${D.COUNCILS.length} New Zealand councils in ${META.dataYear}, how fast they have grown, and what each spends most on.`,
+    title: 'Compare NZ Council Rates | Rates Mate', description: `Rates collected by all ${D.COUNCILS.length} New Zealand councils in ${META.dataYear}, how fast they have grown, and what each spends most on.`,
     crumbs: [['Compare councils', '']],
     main: `<h1>Compare councils</h1>
 <div class="answer-box">New Zealand’s ${D.COUNCILS.length} councils collected <strong>${big(HIST.nz[Y])}</strong> in rates in ${META.dataYear}. The total <strong>${moved(growth('nz', Y - 1))}</strong> in a year and <strong>${moved(growth('nz', Y - 10))}</strong> over ten years.</div>
@@ -255,7 +257,7 @@ ${spark('nz', 'Rates collected by all councils')}
 function spending() {
   const nz = D.shares(D.NZ);
   page('spending/', {
-    title: 'What Council Rates Pay For in NZ | Rated', description: `How ${big(HIST.nz[Y])} of council rates was split across New Zealand in ${META.dataYear}.`, crumbs: [['What rates pay for', '']],
+    title: 'What Council Rates Pay For in NZ | Rates Mate', description: `How ${big(HIST.nz[Y])} of council rates was split across New Zealand in ${META.dataYear}.`, crumbs: [['What rates pay for', '']],
     main: `<h1>What council rates pay for</h1><div class="answer-box">Across all councils, <strong>${pct(nz.rows[0].pct)}</strong> of rates went to ${nz.rows[0].cat.prose} and <strong>${pct(nz.rows[1].pct)}</strong> to ${nz.rows[1].cat.prose} in ${META.dataYear}.</div>
 ${table(`All councils’ rates by service, ${META.dataYear}`, ['Service', 'Rates', 'Share'], nz.rows.map((r) => [`${kLink(r.cat)}<span class="bar" style="width:${(r.pct / nz.rows[0].pct * 100).toFixed(1)}%"></span>`, big(r.m), pct(r.pct)]))}
 <p class="meta">Source: ${src('stats')}.</p>` });
@@ -282,22 +284,22 @@ ${G.length ? table('Regional councils, highest share first', ['Council', 'Rates'
 const shortName = (id) => ({ 'hutt-city': 'Lower Hutt', waikato: 'Waikato District' }[id] || D.byId[id].name.replace(/ (City|District) Council$/, ''));
 const movers = [...new Set(Object.values(D.WATER).filter((w) => w.from))].map((w) => [w.by, w, Object.keys(D.WATER).filter((id) => D.WATER[id] === w).map(shortName)]);
 const FAQ = [
-  ['How does Rated work out where my rates go?', `It takes your bill and splits it in the same proportions your council used its rates in ${META.dataYear}, the latest year Stats NZ has published. If 20% of the council’s rates went to roads, 20% of your bill is shown as roads.`],
+  ['How does Rates Mate work out where my rates go?', `It takes your bill and splits it in the same proportions your council used its rates in ${META.dataYear}, the latest year Stats NZ has published. If 20% of the council’s rates went to roads, 20% of your bill is shown as roads.`],
   ['Can it tell me what my rates will be?', 'No. Your bill depends on your property’s value and your council’s own rates and charges. Use the amount on your rates notice, or your council’s property search.'],
   ['Should I include regional council rates?', 'Turn on “Regional rates” and enter them separately. Regional councils spend on different things, such as buses and flood protection, so they get their own section.'],
   ['Why is water missing from my receipt?', `In ${list(movers.map(([, , names]) => names).flat())}, water became a separate charge on 1 July 2026.${OLDWATER ? ' You can turn the setting off if you are splitting an older bill.' : ''} In Auckland, Watercare bills drinking water and wastewater, so the water line shows only what the council itself spends.`],
   ['Who can get a rates rebate?', `People on lower incomes who own and live in their home, including most retirement village residents. For ${META.ratingYear} the most you can get is ${fmt0(D.REBATE.max)}. It can start to reduce once your income, plus that of a partner or joint owner living with you, passes ${fmt0(D.REBATE.threshold)}, or ${fmt0(D.REBATE.goldThreshold)} with a SuperGold Card. Each dependant adds ${fmt0(D.REBATE.perDependant)} to that limit.`],
-  ['Is this official?', 'No. Rated is independent and is not connected to any council, Stats NZ or the Government.'],
+  ['Is this official?', 'No. Rates Mate is independent and is not connected to any council, Stats NZ or the Government.'],
 ];
 function info() {
   const S = (...k) => `<ul>${k.map((x) => `<li>${src(x)}</li>`).join('')}</ul>`;
-  page('faq/', { title: 'Rates Questions Answered | Rated NZ', description: 'How Rated splits your council rates, what it leaves out, and who can get a rates rebate.', crumbs: [['FAQ', '']],
+  page('faq/', { title: 'Rates Questions Answered | Rates Mate', description: 'How Rates Mate splits your council rates, what it leaves out, and who can get a rates rebate.', crumbs: [['FAQ', '']],
     jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
     main: `<h1>Questions</h1>${FAQ.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}` });
-  page('methodology/', { title: 'Data and Methodology | Rated NZ', description: 'Where Rated’s council figures come from, how your bill is split and what the estimate cannot tell you.', crumbs: [['Data & methodology', '']],
+  page('methodology/', { title: 'Data and Methodology | Rates Mate', description: 'Where Rates Mate’s council figures come from, how your bill is split and what the estimate cannot tell you.', crumbs: [['Data & methodology', '']],
     main: `<h1>Data and methodology</h1><p class="meta">Figures last updated ${nice(STATUS.updated)}. Stats NZ last checked for new figures ${nice(STATUS.checked)}.</p>
 <h2>How your bill is split</h2>
-<ol><li>Stats NZ publishes how much rates income each council put toward each activity. Rated groups its ${D.COUNCILS[0].rates.length} activities into ${D.CATEGORIES.length} lines.</li><li>Each line’s share of the council’s total rates is applied to your bill.</li><li>Amounts are rounded to the cent and any leftover cent goes on the biggest line, so the receipt adds up.</li></ol>
+<ol><li>Stats NZ publishes how much rates income each council put toward each activity. Rates Mate groups its ${D.COUNCILS[0].rates.length} activities into ${D.CATEGORIES.length} lines.</li><li>Each line’s share of the council’s total rates is applied to your bill.</li><li>Amounts are rounded to the cent and any leftover cent goes on the biggest line, so the receipt adds up.</li></ol>
 <p>Each council’s activities add up exactly to its total rates, and the ${D.COUNCILS.length} councils add up to the national total of ${big(HIST.nz[Y])}. The build stops if they don’t.</p>
 <h2>What it can’t tell you</h2>
 <ul><li><strong>It’s an older year.</strong> The split is for the year to ${META.dataYearEnded}. Councils have set new budgets since.</li>
@@ -306,43 +308,43 @@ function info() {
 <li><strong>Running costs are different from rates.</strong> The cost in each drop-down is met from all income, including fees and grants, and can be higher or lower than the rates put toward it. Overheads are often recorded under “Other”. Running costs aren’t shown for Auckland, because Auckland Transport reports separately.</li>
 <li><strong>GST.</strong> Bills include 15% GST. The council figures don’t, but the proportions are the same.</li></ul>
 <h2>Water</h2>
-<p>Some councils moved water out of council rates on 1 July 2026${OLDWATER ? ', after the year these figures cover. For those, Rated leaves water out of the split and shares your bill across everything else:' : '. The figures already reflect that:'}</p>
+<p>Some councils moved water out of council rates on 1 July 2026${OLDWATER ? ', after the year these figures cover. For those, Rates Mate leaves water out of the split and shares your bill across everything else:' : '. The figures already reflect that:'}</p>
 <ul>${movers.map(([by, w, names]) => `<li>${list(names)}: now ${by} charges (${w.src.map(src).join('; ')})</li>`).join('')}</ul>
-<p>Stormwater stayed with the council in ${list(movers.filter(([, w]) => w.storm).map(([, , names]) => names).flat())}. Stats NZ counts it with wastewater, so Rated can’t show it on its own.</p>
+<p>Stormwater stayed with the council in ${list(movers.filter(([, w]) => w.storm).map(([, , names]) => names).flat())}. Stats NZ counts it with wastewater, so Rates Mate can’t show it on its own.</p>
 <p>Waipā, South Waikato, Waitomo, Matamata-Piako, Hurunui and Kaikōura have also handed water to new organisations, but the councils still do the billing for now (${src('ww')}; ${src('khws')}). Water stays in the split for them unless you switch it off.</p>
 <h2>Rates rebate</h2>
 <p>Two-thirds of your rates above ${fmt0(D.REBATE.base)}, less $1 for every $${D.REBATE.per} of income over the threshold, up to ${fmt0(D.REBATE.max)}. The threshold is ${fmt0(D.REBATE.threshold)}, or ${fmt0(D.REBATE.goldThreshold)} with a SuperGold Card, plus ${fmt0(D.REBATE.perDependant)} for each dependant. Regional rates and charges from the new water organisations count too. Income is yours plus that of a partner or joint owner living with you, for ${D.REBATE.incomeYear}.</p>
 ${S('act', 'order')}
 <h2>Council figures</h2>${S('stats', 'defs')}
 <p>Growth and history figures are total rates collected, not adjusted for inflation. Auckland starts with the part year to June 2011, because the council was formed in November 2010. The national graph includes councils that have since merged. Figures for 2024 and 2025 include Stats NZ estimates for a few councils whose data was unavailable, based on their annual plans.</p>` });
-  const title = 'About Rated | Rated';
-  page('about/', { title, description: 'Rated is an independent project showing New Zealanders where their council rates go. Not affiliated with any council, Stats NZ or the Government.', crumbs: [['About', '']],
+  const title = 'About Rates Mate';
+  page('about/', { title, description: 'Rates Mate is an independent project showing New Zealanders where their council rates go. Not affiliated with any council, Stats NZ or the Government.', crumbs: [['About', '']],
     jsonld: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: title, ...(SITE && { url: SITE + '/about/' }), inLanguage: 'en-NZ', dateModified: STATUS.updated }],
-    main: `<h1>About Rated</h1>
-<p class="notice"><strong>Independent project.</strong> Rated is not affiliated with, endorsed by, or connected to any council, Stats NZ or the New Zealand Government.</p>
-<p><strong>Rated</strong> is a personal project that turns your council rates bill into a receipt showing where your money goes across your council’s services.</p>
-<p>Every year New Zealand’s ${D.COUNCILS.length} councils collect billions of dollars in rates. Rated takes your bill and divides it in the same proportions your council used its rates, so you can see your personal contribution to roads, water, parks, libraries, rubbish collection and more.</p>
+    main: `<h1>About Rates Mate</h1>
+<p class="notice"><strong>Independent project.</strong> Rates Mate is not affiliated with, endorsed by, or connected to any council, Stats NZ or the New Zealand Government.</p>
+<p><strong>Rates Mate</strong> is a personal project that turns your council rates bill into a receipt showing where your money goes across your council’s services.</p>
+<p>Every year New Zealand’s ${D.COUNCILS.length} councils collect billions of dollars in rates. Rates Mate takes your bill and divides it in the same proportions your council used its rates, so you can see your personal contribution to roads, water, parks, libraries, rubbish collection and more.</p>
 <p>It is the companion to <a href="https://taxed.co.nz/">Taxed</a>, which does the same for income tax.</p>
 <p>See the <a href="~/methodology/">methodology and sources</a> for exactly how it works, and the <a href="~/privacy/">privacy page</a> for how your data is handled (short version: it isn’t stored).</p>
 <h2>About the creator</h2>
 <p>Built by <strong>Tyler Dunseath</strong>, a Bachelor of Business student at the University of Waikato, majoring in Economics and Strategic Management with a minor in Marketing.</p>
-<p>Rated grew out of Taxed, and the same belief that information about where public money goes should be easy for anyone to access.</p>
+<p>Rates Mate grew out of Taxed, and the same belief that information about where public money goes should be easy for anyone to access.</p>
 <ul>
 <li>LinkedIn: <a href="https://www.linkedin.com/in/tyler-dunseath" target="_blank" rel="noopener">linkedin.com/in/tyler-dunseath</a></li>
 ${EMAIL ? `<li>Email: <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a></li>` : ''}
 </ul>` });
-  page('privacy/', { title: 'Privacy: Rated Doesn’t Store What You Enter | Rated', description: 'Rated splits your rates bill in your browser. The amounts you enter are never stored, logged or sent to a server. No accounts, cookies or tracking.', crumbs: [['Privacy', '']],
+  page('privacy/', { title: 'Privacy: Rates Mate Doesn’t Store What You Enter | Rates Mate', description: 'Rates Mate splits your rates bill in your browser. The amounts you enter are never stored, logged or sent to a server. No accounts, cookies or tracking.', crumbs: [['Privacy', '']],
     main: `<h1>Privacy</h1>
-<div class="answer-box"><strong>Nothing you enter is stored.</strong> Your rates, water bill and income are used in your browser and are never saved, logged or sent anywhere by Rated.</div>
+<div class="answer-box"><strong>Nothing you enter is stored.</strong> Your rates, water bill and income are used in your browser and are never saved, logged or sent anywhere by Rates Mate.</div>
 <h2>How it works</h2>
 <ul>
 <li><strong>Calculation happens on your device.</strong> The receipt is made by JavaScript running in your browser. There is no server that receives your amounts.</li>
 <li><strong>Your council in the address bar.</strong> After you generate a receipt, the address shows your council after a <code>#</code> (for example <code>/#hamilton-city</code>) so you can bookmark or reload it. It never shows an amount. Browsers never send the part of an address after <code>#</code> to a website, so it stays on your device (it may be saved in your own browser history).</li>
 <li><strong>Sharing never includes your details.</strong> The Share button shares the plain page address, without the part after the <code>#</code> or any amount.</li>
-<li><strong>No accounts, no cookies, no ad or analytics trackers.</strong> Rated does not ask you to sign up and does not set cookies.</li>
+<li><strong>No accounts, no cookies, no ad or analytics trackers.</strong> Rates Mate does not ask you to sign up and does not set cookies.</li>
 </ul>
 <h2>What the website host can see</h2>
-<p>Like any website, whoever hosts Rated may keep standard technical logs, such as the page requested and a device’s IP address. These logs do not contain the amounts you enter, because they never leave your browser.</p>
+<p>Like any website, whoever hosts Rates Mate may keep standard technical logs, such as the page requested and a device’s IP address. These logs do not contain the amounts you enter, because they never leave your browser.</p>
 ${EMAIL ? `<h2>If you email us</h2>
 <p>If you email Tyler, your email address and message go to Tyler’s own inbox, and are used only to look into the issue and reply.</p>
 <h2>Questions</h2>
@@ -355,7 +357,7 @@ fs.cpSync(path.join(SRC, 'assets'), path.join(OUT, 'assets'), { recursive: true 
 ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'preview.png'].forEach((f) => fs.copyFileSync(path.join(SRC, f), path.join(OUT, f)));
 home(); hub(); D.COUNCILS.forEach(councilPage); spending(); info();
 if (!PREVIEW) {
-  fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="en-NZ"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Rated</title><body style="background:#0a0a0a;color:#f5f0e8;font:700 1.1rem/1.6 Helvetica,Arial,sans-serif;text-align:center;padding:20vh 1rem"><main><h1>Page not found</h1><p>That page isn’t here.</p><p><a style="color:#9cc4ff" href="${SITE || ''}/">Go to the rates calculator</a></p></main></body></html>`);
+  fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="en-NZ"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Rates Mate</title><body style="background:#0a0a0a;color:#f5f0e8;font:700 1.1rem/1.6 Helvetica,Arial,sans-serif;text-align:center;padding:20vh 1rem"><main><h1>Page not found</h1><p>That page isn’t here.</p><p><a style="color:#9cc4ff" href="${SITE || ''}/">Go to the rates calculator</a></p></main></body></html>`);
   /* Read by Cloudflare. Inline styles are used throughout; scripts only ever come from the site itself. */
   fs.writeFileSync(path.join(OUT, '_headers'), `/*
   X-Content-Type-Options: nosniff
@@ -366,4 +368,4 @@ if (!PREVIEW) {
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ''}`);
   if (SITE) fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${SITE}/${p}</loc><lastmod>${STATUS.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 }
-console.log(`${pages.length} pages → ${path.relative(__dirname, OUT)}/${SITE ? '' : '  (RATED_SITE not set: no canonical links or sitemap)'}`);
+console.log(`${pages.length} pages → ${path.relative(__dirname, OUT)}/${SITE ? '' : '  (preview: no canonical links or sitemap)'}`);

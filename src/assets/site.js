@@ -1,4 +1,4 @@
-/* Rated – site-wide: share button. Shares the page address only, never an amount. */
+/* Rates Mate – site-wide: share button. Shares the page address only, never an amount. */
 (function () {
   'use strict';
   var btn = document.getElementById('share-btn'), toast = document.getElementById('share-toast');

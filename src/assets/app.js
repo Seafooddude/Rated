@@ -1,7 +1,7 @@
-/* Rated – calculator UI. Everything runs in the browser; nothing is sent anywhere. */
+/* Rates Mate – calculator UI. Everything runs in the browser; nothing is sent anywhere. */
 (function () {
   'use strict';
-  var D = window.Rated;
+  var D = window.RatesMate;
   if (!D) return;
   var $ = function (id) { return document.getElementById(id); };
   var IX = document.body.dataset.ix || '';

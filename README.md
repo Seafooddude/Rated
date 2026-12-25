@@ -1,14 +1,15 @@
-# Rated
+# Rates Mate
 
 A rates receipt for every New Zealand council. Plain HTML, CSS and JavaScript, no dependencies. Companion to Taxed.
 
 ## Set up (once)
 
 1. Push everything in this folder, including the hidden `.github` folder, to a GitHub repository whose main branch is `main`. It can be private.
-2. In Cloudflare, go to **Workers & Pages**, create an application from that repository and name it `rated` (it must match `name` in `wrangler.jsonc`), with:
+2. In Cloudflare, go to **Workers & Pages**, create an application from that repository and name it `rated`, the project's original name (it must match `name` in `wrangler.jsonc`), with:
    - Build command: `node build.js`
    - Deploy command: `npx wrangler deploy`
-3. Add build variables: `RATED_SITE` (the site's full address) and `RATED_CONTACT_EMAIL`. After changing one, redeploy.
+3. Add a build variable, `RATED_CONTACT_EMAIL`, to show a contact address on the About and Privacy pages, then redeploy. It isn't stored in the code.
+   The site's address is `HOME` near the top of `build.js`. Change it there if you connect your own domain.
 4. In GitHub, **Actions → Check for new figures → Run workflow** to test that the download works.
 
 Leave Cloudflare Web Analytics off, or update the privacy page, which says there are no analytics.
@@ -26,6 +27,6 @@ Download the "Local authority financial statistics" zip from Stats NZ's "CSV fil
 
 ## Build on your own computer
 
-    RATED_SITE=https://your-domain.co.nz node build.js
+    node build.js
 
 Then upload the contents of `dist/`.

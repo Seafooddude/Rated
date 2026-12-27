@@ -1,0 +1,54 @@
+/* Rates Mate – only what Taxed has no equivalent for. Loaded after style.css, using its colours and sizes. */
+
+/* The two-word name, sized to stay on one line. */
+.site-title { font-size: min(7.5rem, 10.6vw); white-space: nowrap; }
+.subtitle { text-wrap: balance; }
+
+/* Form: council picker, amount fields and three toggles where Taxed has four. */
+.input-row.first { margin-bottom: 1rem; }
+.field-row input[type="text"] { width: 100%; font: inherit; font-size: 1rem; min-height: 44px; padding: 0.5rem 0.75rem; border: 2px solid var(--black); border-radius: 0; background: var(--paper); color: var(--black); }
+.field-row input[type="text"]:focus { background: #fff; }
+.field-row .field-help { font-size: 0.875rem; font-weight: 400; line-height: 1.5; margin: 0 0 0.75rem; }
+.field-row .gap { margin-top: 0.75rem; }
+.field-row label.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; text-transform: none; letter-spacing: 0; font-size: 0.9375rem; color: var(--black); margin: 0.4rem 0 0; }
+.check input { width: 22px; height: 22px; accent-color: var(--black); flex: none; }
+.input-card .input-note { margin: 0 0 1rem; }
+.deduction-toggles, .calc-layout.has-receipt .deduction-toggles { grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr)); }
+.toggle-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 480px) { .toggle-btn { letter-spacing: 0.02em; padding: 0.5rem 0.25rem; } }
+@media (max-width: 400px) { .toggle-btn { letter-spacing: 0; font-size: 0.75rem; padding: 0.5rem 0.125rem; } }
+@media (min-width: 1080px) {
+  .calc-layout.has-receipt .toggle-btn { letter-spacing: 0.02em; padding: 0.5rem 0.25rem; }
+  /* With every option open the form is taller than a laptop screen, so it scrolls and its button stays reachable. */
+  .calc-layout.has-receipt .input-card { max-height: calc(100vh - 3rem); overflow-y: auto; }
+}
+
+/* Receipt */
+.small-note { font-family: Helvetica, Arial, sans-serif; font-weight: 400; font-size: 0.8125rem; color: var(--mid); margin: 0.6rem 0; line-height: 1.5; }
+.reg-section { margin-top: 1.5rem; }
+.sum-rows { font-family: Helvetica, Arial, sans-serif; font-size: 0.875rem; margin-top: 1rem; }
+
+/* History chart: Taxed's large chart, with a year label every decade. */
+.spark-hero .spark-x.is-all span:nth-child(even) { display: inline; }
+.spark-hero .spark-foot { flex-wrap: wrap; }
+@media (max-width: 360px) { .spark-hero .spark-x.is-all span:nth-last-child(2) { display: none; } }
+
+/* Tables: council and service names may wrap; in the five-column list the name stays put while the rest scrolls. */
+table.data tbody th { white-space: normal; }
+@media (max-width: 600px) { table.data:not(.dense) tbody th { min-width: 8.5rem; } }
+@media (max-width: 600px) {
+  table.dense th:first-child { position: sticky; left: 0; max-width: 8.5rem; background: var(--cream); z-index: 1; }
+  table.dense thead th:first-child { background: var(--black); }
+}
+
+/* Accessibility: amber on cream is too faint for a focus ring, and very large text must wrap, not overflow. */
+summary:focus-visible { outline-color: var(--black); }
+#receipt { overflow-wrap: anywhere; }
+.section-label-row, .receipt-total, .ded-row, .debt-row { flex-wrap: wrap; }
+.select-dark, .period-select { min-width: 0; max-width: 100%; }
+.spending-name { flex: 1 1 0; }
+.debt-row > span:first-child, .ded-row > span:first-child { flex: 1 1 8rem; min-width: 0; }
+.spark-foot span { white-space: normal; }
+.footer-grid { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); }
+@media (max-width: 360px) { .receipt-title { letter-spacing: 0.08em; } }
+@media print { main { display: block; padding: 0; } .period-select, .spending-chev, #receipt::before, #receipt::after { display: none !important; } }

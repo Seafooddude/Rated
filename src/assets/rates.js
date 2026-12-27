@@ -18,9 +18,9 @@
   /* Receipt categories. `acts` are Stats NZ activity names. */
   const CATEGORIES = [
     { id: 'water', slug: 'water', name: 'Water, wastewater & stormwater', acts: ['Water supply', 'Wastewater'],
-      detail: 'Drinking water, sewers and treatment plants, plus stormwater, culverts and drains.' },
+      detail: 'Drinking water, sewers and treatment plants, plus stormwater and drains.' },
     { id: 'roads', slug: 'roads-and-transport', name: 'Roads & transport', acts: ['Roading', 'Transportation'],
-      detail: 'Road and footpath upkeep, bridges, cycle lanes, buses, trains, ferries and parking.' },
+      detail: 'Road and footpath upkeep, bridges, cycle lanes and parking and, for some councils, public transport.' },
     { id: 'parks', slug: 'parks-and-recreation', name: 'Parks, pools & sport', acts: ['Recreation and sport'],
       detail: 'Parks, reserves, playgrounds, tracks, swimming pools and sports facilities.' },
     { id: 'culture', slug: 'libraries-and-culture', name: 'Libraries, museums & events', acts: ['Culture'],
@@ -36,17 +36,28 @@
     { id: 'community', slug: 'community-and-economic-development', name: 'Community & economic development', acts: ['Community development', 'Economic development'],
       detail: 'Community grants, safety and iwi liaison, plus tourism and business promotion.' },
     { id: 'governance', slug: 'governance', name: 'Governance', acts: ['Governance'],
-      detail: 'Elected members, community boards and running council meetings.' },
+      detail: 'Elected members and running council meetings.' },
     { id: 'property', slug: 'property', name: 'Council property', acts: ['Property'],
-      detail: 'Community halls, council housing, cemeteries, campgrounds and commercial property.' },
+      detail: 'Property such as community halls, cemeteries, rental housing and commercial buildings. It varies by council.' },
     { id: 'other', slug: 'other-council-services', name: 'Other & support services', acts: ['All other activities'],
       detail: 'Everything the council did not assign elsewhere, including finance, IT and administration.' },
   ];
   /* Names for use inside a sentence. */
-  const PROSE = { water: 'water services', roads: 'roads and transport', parks: 'parks, pools and sport', culture: 'libraries and culture', waste: 'rubbish and recycling',
+  const PROSE = { water: 'water services', roads: 'roads and transport', parks: 'parks, pools and sport', culture: 'libraries, museums and events', waste: 'rubbish and recycling',
     env: 'the environment and flood protection', emergency: 'emergency management', planning: 'planning and regulation', community: 'community and economic development',
     governance: 'governance', property: 'council property', other: 'other and support services' };
   CATEGORIES.forEach((k) => { k.prose = PROSE[k.id]; });
+  /* Regional councils do a different job under the same Stats NZ headings. */
+  const REGIONAL_TEXT = {
+    roads: { name: 'Transport', detail: 'Public transport, such as buses, and regional transport planning.' },
+    parks: { name: 'Parks & recreation', detail: 'Regional parks, tracks and recreation.' },
+    culture: { name: 'Culture & events', detail: 'Regional museums, heritage, cultural facilities and events.' },
+    env: { detail: 'Flood and river control, pest management, and looking after air, land and water.' },
+    planning: { detail: 'Regional plans, resource consents and environmental rules.' },
+    community: { detail: 'Community grants, iwi partnerships and regional economic development.' },
+    waste: { detail: 'Regional waste planning, landfills and hazardous waste.' },
+    property: { detail: 'Land and buildings the council owns.' },
+  };
   const ACT_LABEL = { 'Wastewater': 'Wastewater and stormwater', 'Roading': 'Roads and footpaths', 'Transportation': 'Public transport and parking' };
 
   /* Territorial council -> regional council(s) that also rate its properties. First is the main one.
@@ -75,7 +86,8 @@
              0 for Auckland: Watercare already billed water, so the council's rates never included it.
      storm = stormwater stayed with the council. */
   const TIAKI = { by: 'Tiaki Wai', from: 2027, src: ['tiaki'], note: 'Since 1 July 2026 drinking water, wastewater and stormwater have been Tiaki Wai charges, not council rates. For 2026/27 councils send that bill, separately from rates.' };
-  const IAWAI = { by: 'IAWAI', from: 2027, storm: true, src: ['iawai', 'waikato'], note: 'Since 1 July 2026 drinking water and wastewater have been IAWAI charges, shown separately on your invoice. Stormwater is still a council rate.' };
+  /* `enter` is a tip shown only beside the form. */
+  const IAWAI = { by: 'IAWAI', from: 2027, storm: true, src: ['iawai', 'waikato'], note: 'Since 1 July 2026 drinking water and wastewater have been IAWAI charges, not council rates. Stormwater is still a council rate.', enter: 'If your invoice combines the two, enter only the council rates above, not the total due.' };
   const WATER = {
     'wellington-city': TIAKI, 'porirua-city': TIAKI, 'hutt-city': TIAKI, 'upper-hutt-city': TIAKI,
     'hamilton-city': IAWAI, 'waikato': IAWAI,
@@ -83,6 +95,23 @@
     'auckland': { by: 'Watercare', from: 0, note: 'Watercare bills drinking water and wastewater, so they were never in Auckland Council’s rates. The water line on the receipt is what the council itself put toward stormwater and water quality.' },
   };
   Object.keys(WATER).forEach((id) => { WATER[id].drop = RAW.year < WATER[id].from; });
+
+  /* Things a reader who knows the council would question. Only shown while the figures are for `year`, so nothing here
+     goes stale: when a new year arrives, check whether each note still applies. */
+  const NOTES = {
+    'hamilton-city': { year: 2025, src: 'hamiltonAR', cats: { governance: 'This looks low. The council’s annual report puts the cost of running governance at $3.2 million, so some of it is probably recorded on other lines here.' },
+      page: ['Governance looks low here. The council’s annual report puts the cost of running it at $3.2 million, so some is probably recorded on other lines.',
+        'The council’s annual report gives net debt of $992 million at 30 June 2025. That is lower than the gross debt below because it takes off things like cash.',
+        'The council’s average increase for existing ratepayers in 2024/25 was 16.5%. That leaves out new properties, which is one reason total rates rose by more.',
+        'The lines are Stats NZ’s categories, not the council’s own activity groups, so they won’t match its annual report line for line.'] },
+    hastings: { year: 2025, unusual: true, cats: { community: 'Hastings records much more in rates here than it spends on the service, and none under parks or libraries. Don’t read this as spending on community development.' },
+      page: ['Hastings records $60.1 million of rates under community and economic development, far more than the $19.3 million those services cost to run, and none under parks or libraries. Most of it is probably general rates that paid for other services, so don’t compare this split with other councils.'] },
+  };
+  const notes = (c) => (NOTES[c.id] && NOTES[c.id].year === RAW.year ? NOTES[c.id] : null);
+
+  /* Some councils' borrowing sits under another heading in the Stats NZ file, which shows up as interest that is
+     impossible for the debt recorded. Better to say nothing than to publish that. */
+  const debtOk = (c) => c.id === 'nz' || (c.debt === 0 ? c.interest === 0 : c.interest / c.debt < 0.25);
 
   /* Rates Rebate Act 1973, section 3. Everything here changes each 1 July. */
   const REBATE = {
@@ -107,7 +136,8 @@
     const cats = CATEGORIES.filter((k) => !(dropWater && k.id === 'water')).map((k) => {
       const subs = k.acts.map((a) => ({ name: ACT_LABEL[a] || a, m: c.rates[AI[a]] })).filter((s) => s.m > 0);
       const cost = [0, 1, 2, 3, 4].map((j) => (c.costs ? sum(k.acts.map((a) => c.costs[AI[a]][j])) : 0));
-      return { cat: k, id: k.id, m: sum(subs.map((s) => s.m)), subs, cost };
+      const cat = c.regional ? Object.assign({}, k, REGIONAL_TEXT[k.id]) : k;
+      return { cat: cat, id: k.id, m: sum(subs.map((s) => s.m)), subs, cost };
     });
     const t = sum(cats.map((k) => k.m));
     cats.forEach((k) => { k.pct = t ? k.m / t : 0; });
@@ -133,5 +163,5 @@
   const big = (k) => (k >= 1e6 ? '$' + (k / 1e6).toFixed(2) + ' billion' : k >= 1000 ? '$' + (k / 1000).toFixed(1) + ' million' : '$' + (k * 1000).toLocaleString('en-NZ'));
 
   const NZ = { id: 'nz', name: 'All councils', rates: RAW.nz };
-  return { META, CATEGORIES, ACT_LABEL, REGION, UNITARY, WATER, REBATE, COUNCILS: RAW.councils, NZ, byId, total, shares, split, rebate, gstIn, fmt, fmt0, pct, big };
+  return { META, notes, debtOk, CATEGORIES, ACT_LABEL, REGION, UNITARY, WATER, REBATE, COUNCILS: RAW.councils, NZ, byId, total, shares, split, rebate, gstIn, fmt, fmt0, pct, big };
 });

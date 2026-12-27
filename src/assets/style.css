@@ -1,4 +1,6 @@
-/* Rates Mate – shared styles, from Taxed. Same black and cream paper, with a harbour-blue accent and
+/* Copied unchanged from Taxed, apart from two ids (#rates, #total-rates). Keep it that way: when Taxed's
+   design changes, copy its style.css over this one. Everything Rates Mate needs on top is in extra.css. */
+/* Taxed – shared styles. Same black / cream / red look as before, with
    AA-contrast colours, ≥12.8px text, 44px touch targets and visible focus. */
 
 :root {
@@ -6,8 +8,8 @@
   --white: #f5f0e8;
   --cream: #ede8de;
   --paper: #faf6ee;
-  --accent: #1d4f91;          /* buttons, links on light surfaces */
-  --accent-bright: #9cc4ff;   /* accent text on black */
+  --red: #a93226;          /* buttons, links on light surfaces */
+  --red-bright: #ff8272;   /* red text on black */
   --mid: #474747;          /* secondary text on light surfaces */
   --light: #c4bdae;        /* secondary text on black */
   --line: #b5b0a0;
@@ -53,7 +55,7 @@ summary:focus-visible { outline-offset: -3px; box-shadow: none; }
 /* ── Header ── */
 .site-header {
   background: var(--black);
-  border-bottom: 3px solid var(--accent);
+  border-bottom: 3px solid var(--red);
   padding: 2.5rem 1.25rem 2rem;
   text-align: center;
   position: relative;
@@ -61,7 +63,7 @@ summary:focus-visible { outline-offset: -3px; box-shadow: none; }
 }
 .site-header::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(90,150,230,0.09) 60px, rgba(90,150,230,0.09) 61px);
+  background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(192,57,43,0.06) 60px, rgba(192,57,43,0.06) 61px);
 }
 .site-title {
   display: inline-block; position: relative;
@@ -77,8 +79,6 @@ summary:focus-visible { outline-offset: -3px; box-shadow: none; }
 
 /* ── Layout ── */
 main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 2.5rem 1rem 3rem; background: var(--black); }
-.wrap { width: 100%; max-width: 520px; }
-.wrap-wide { width: 100%; max-width: 760px; }
 
 /* ── Input card ── */
 .input-card { background: var(--cream); border: 2px solid #2a2a2a; padding: 2rem 2.25rem; width: 100%; max-width: 520px; margin-bottom: 2.5rem; }
@@ -89,18 +89,18 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; padd
 .toggle-legend { padding: 0; margin-bottom: 0.6rem; }
 fieldset { border: 0; min-width: 0; }
 
-.input-row { display: flex; align-items: stretch; margin-bottom: 0.75rem; }
-.currency-prefix { background: var(--black); color: var(--white); padding: 0 0.9rem; font-size: 1.1rem; letter-spacing: 0.08em; display: flex; align-items: center; }
+.input-row { display: flex; flex-wrap: wrap; align-items: stretch; margin-bottom: 0.75rem; }
+.currency-prefix { background: var(--black); color: var(--white); padding: 0 0.6rem; font-size: 1rem; letter-spacing: 0.04em; display: flex; align-items: center; }
 #rates {
-  flex: 1; min-width: 0; border: 2px solid var(--black); border-left: 0; background: var(--paper);
-  font: inherit; font-size: 1.125rem; padding: 0.8rem 0.9rem; border-radius: 0; color: var(--black);
+  flex: 999 1 0; min-width: 7.2em; border: 2px solid var(--black); border-left: 0; background: var(--paper);
+  font: inherit; font-size: 1.125rem; padding: 0.8rem 0.6rem; border-radius: 0; color: var(--black);
 }
 #rates::placeholder { color: #6a6a6a; opacity: 1; }
 #rates:focus { background: #fff; }
 .select-dark, .select-light { font: inherit; font-size: 1rem; border-radius: 0; min-height: 44px; cursor: pointer; }
 .select-dark {
   border: 2px solid var(--black); border-left: 0; background: var(--black); color: var(--white);
-  font-size: 0.8125rem; letter-spacing: 0.06em; padding: 0 0.5rem; text-transform: uppercase; flex-shrink: 0;
+  font-size: 0.8125rem; letter-spacing: 0.06em; padding: 0 0.5rem; text-transform: uppercase; flex: 1 0 auto;
 }
 .select-light { border: 2px solid var(--black); background: var(--paper); color: var(--black); padding: 0.5rem 0.75rem; width: 100%; }
 
@@ -122,22 +122,22 @@ fieldset { border: 0; min-width: 0; }
 .field-row.visible { display: block; }
 .field-row label { display: block; font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); margin-bottom: 0.4rem; }
 
-.notice { font-size: 0.875rem; line-height: 1.55; color: var(--black); background: var(--paper); border-left: 4px solid var(--accent); padding: 0.7rem 0.9rem; margin-bottom: 1rem; font-weight: 400; }
+.notice { font-size: 0.875rem; line-height: 1.55; color: var(--black); background: var(--paper); border-left: 4px solid var(--red); padding: 0.7rem 0.9rem; margin-bottom: 1rem; font-weight: 400; }
 .notice strong { font-weight: 700; }
-.notice a { color: var(--accent); }
+.notice a { color: var(--red); }
 .notice[hidden] { display: none; }
 
 .generate-btn {
-  width: 100%; background: var(--accent); color: #fff; border: 0; font: inherit; font-size: 1.375rem;
+  width: 100%; background: var(--red); color: #fff; border: 2px solid transparent; font: inherit; font-size: 1.375rem;
   letter-spacing: 0.12em; padding: 0.9rem; min-height: 52px; cursor: pointer; border-radius: 0;
   transition: background 0.15s, transform 0.1s;
 }
-.generate-btn:hover { background: #163d70; }
+.generate-btn:hover { background: #8e281e; }
 .generate-btn:active { transform: scale(0.99); }
 
 .privacy-line { font-size: 0.875rem; line-height: 1.5; color: var(--black); margin-top: 1rem; font-weight: 400; }
 .privacy-line strong { font-weight: 700; }
-.privacy-line a { color: var(--accent); }
+.privacy-line a { color: var(--red); }
 
 /* ── Receipt ── */
 #receipt { background: var(--paper); width: 100%; max-width: 520px; border: 2px solid #2a2a2a; }
@@ -160,7 +160,7 @@ fieldset { border: 0; min-width: 0; }
 .debt-block { background: var(--black); color: var(--white); padding: 1rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.875rem; font-family: Helvetica, Arial, sans-serif; }
 .debt-title { font-size: 0.8125rem; letter-spacing: 0.22em; color: var(--light); text-transform: uppercase; margin-bottom: 0.75rem; border-bottom: 1px solid #444; padding-bottom: 0.45rem; }
 .debt-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }
-.debt-row.highlight { color: var(--accent-bright); }
+.debt-row.highlight { color: var(--red-bright); }
 
 .section-label-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.5rem; font-family: Helvetica, Arial, sans-serif; }
 .section-label { font-size: 0.8125rem; letter-spacing: 0.18em; color: var(--black); text-transform: uppercase; border-bottom: 1px dashed var(--line); padding-bottom: 0.45rem; flex: 1; }
@@ -184,7 +184,7 @@ fieldset { border: 0; min-width: 0; }
   background: var(--black);
   transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.spending-row.is-largest::after { background: var(--accent); }
+.spending-row.is-largest::after { background: var(--red); }
 @media (prefers-reduced-motion: reduce) { .spending-row::after { transition: none; } }
 .spending-row > summary {
   list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
@@ -204,14 +204,13 @@ fieldset { border: 0; min-width: 0; }
 .subcategory-table td { text-align: right; font-weight: 700; white-space: nowrap; }
 .subcategory-table tr:not(:last-child) > * { border-bottom: 1px dotted #b8b3a6; }
 .subcategory-table tr.sub-total > * { border-top: 1px solid #888; font-weight: 700; padding-top: 0.45rem; }
-.indicative-note { font-size: 0.8125rem; color: var(--mid); margin-top: 0.6rem; font-style: normal; }
 
 .receipt-total { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; letter-spacing: 0.04em; border-top: 2px solid var(--black); border-bottom: 2px solid var(--black); padding: 0.75rem 0.25rem; margin: 1rem 0; }
 /* The total is what the reader came for. Give the figure real size and let the
    label stay quiet beside it, the way a printed total sits on a receipt. */
-.receipt-total.is-headline { align-items: baseline; padding: 1.15rem 0.25rem; border-top-width: 3px; border-bottom-width: 3px; }
-.receipt-total.is-headline #period-total-label { font-size: 0.75rem; letter-spacing: 0.14em; max-width: 9em; line-height: 1.3; }
-.receipt-total.is-headline #total-rates { font-family: Georgia, 'Times New Roman', serif; font-size: 2.1rem; letter-spacing: 0; font-weight: 400; line-height: 1; }
+.receipt-total.is-headline { flex-wrap: wrap; align-items: center; padding: 1.15rem 0.25rem; border-top-width: 3px; border-bottom-width: 3px; }
+.receipt-total.is-headline #period-total-label { font-family: Helvetica, Arial, sans-serif; font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.08em; line-height: 1.4; }
+.receipt-total.is-headline #total-rates { font-family: Helvetica, Arial, sans-serif; font-size: 2rem; letter-spacing: 0; font-weight: 700; line-height: 1; white-space: nowrap; }   /* not Georgia: its digits sit at different heights */
 
 .deduction-block, .takehome-block { background: var(--paper); border: 1px solid #aaa597; color: var(--black); padding: 0.85rem 1.1rem; margin-bottom: 0.75rem; font-size: 0.875rem; font-family: Helvetica, Arial, sans-serif; }
 .deduction-block[hidden], .takehome-block[hidden] { display: none; }
@@ -222,7 +221,7 @@ fieldset { border: 0; min-width: 0; }
 
 .receipt-disclaimer { font-size: 0.9rem; color: var(--black); line-height: 1.6; font-style: italic; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--line); font-weight: 400; }
 .receipt-disclaimer strong { font-weight: 700; font-style: normal; }
-.receipt-disclaimer a { color: var(--accent); }
+.receipt-disclaimer a { color: var(--red); }
 
 /* ── Content panels (home sections + article pages) ── */
 .panel { background: var(--cream); border: 2px solid #2a2a2a; padding: 2rem 2.25rem; width: 100%; max-width: 760px; margin: 0 auto 1.5rem; }
@@ -234,18 +233,18 @@ fieldset { border: 0; min-width: 0; }
 .prose p, .prose ul, .prose ol { margin-bottom: 1rem; }
 .prose ul, .prose ol { padding-left: 1.4rem; }
 .prose li { margin-bottom: 0.35rem; }
-.prose a { color: var(--accent); text-underline-offset: 2px; }
-.prose a:hover { color: #163d70; }
+.prose a { color: var(--red); text-underline-offset: 2px; }
+.prose a:hover { color: #7a1f16; }
 .prose strong { font-weight: 700; }
 .prose .lede { font-size: 1.15rem; line-height: 1.6; }
 .prose .meta { font-size: 0.875rem; color: var(--mid); }
 .answer-box { background: var(--black); color: var(--white); padding: 1.1rem 1.25rem; margin: 1rem 0 1.5rem; font-weight: 400; font-size: 1.1rem; line-height: 1.6; }
 .answer-box strong { color: #fff; font-weight: 700; }
-.answer-box a { color: var(--accent-bright); }
+.answer-box a { color: var(--red-bright); }
 .breadcrumb { font-size: 0.875rem; margin-bottom: 1rem; font-weight: 400; }
-.breadcrumb a { color: var(--accent); }
-.btn-link { display: inline-block; background: var(--accent); color: #fff !important; text-decoration: none; padding: 0.85rem 1.4rem; min-height: 48px; font-weight: 700; letter-spacing: 0.06em; }
-.btn-link:hover { background: #163d70; color: #fff; }
+.breadcrumb a { color: var(--red); }
+.btn-link { display: inline-block; background: var(--red); color: #fff !important; text-decoration: none; padding: 0.85rem 1.4rem; min-height: 48px; font-weight: 700; letter-spacing: 0.06em; }
+.btn-link:hover { background: #8e281e; color: #fff; }
 
 .table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
 table.data { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-weight: 400; }
@@ -272,11 +271,11 @@ table.data tbody th { font-weight: 400; }
 .link-grid a:hover { background: var(--black); color: var(--white); }
 
 /* Message shown when what was typed wasn't a usable amount. */
-/* --accent is the shade meant for light surfaces; --accent-bright is for black ones
+/* --red is the red meant for light surfaces; --red-bright is for black ones
    and only reaches 1.98:1 against the input card. */
 .input-note {
-  font-size: 0.875rem; line-height: 1.5; font-weight: 600; color: var(--accent);
-  margin: 0.5rem 0 0; padding-left: 0.65rem; border-left: 3px solid var(--accent);
+  font-size: 0.875rem; line-height: 1.5; font-weight: 600; color: var(--red);
+  margin: 0.5rem 0 0; padding-left: 0.65rem; border-left: 3px solid var(--red);
 }
 .input-note[hidden] { display: none; }
 
@@ -292,7 +291,7 @@ table.data tbody th { font-weight: 400; }
 .footer-col li { margin: 0; }
 .footer-head {
   font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--accent-bright); margin: 0 0 0.25rem; font-weight: 700;
+  color: var(--red-bright); margin: 0 0 0.25rem; font-weight: 700;
 }
 .footer-col a, .share-btn {
   font: inherit; font-size: 0.8125rem; letter-spacing: 0.04em; color: var(--light);
@@ -301,11 +300,10 @@ table.data tbody th { font-weight: 400; }
   text-decoration: none; cursor: pointer; border-radius: 0; width: 100%;
 }
 .footer-col a:hover, .share-btn:hover { color: var(--white); text-decoration: underline; }
-.footer-note { font-size: 0.8125rem; color: var(--light); max-width: 640px; margin: 1rem auto 0; line-height: 1.6; font-weight: 400; }
 
 .share-toast {
   position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(2rem);
-  background: var(--accent); color: #fff; font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--red); color: #fff; font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase;
   padding: 0.7rem 1.5rem; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 9999;
 }
 .share-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -343,7 +341,7 @@ table.data tbody th { font-weight: 400; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .table-wrap:focus-visible { outline-offset: 0; }
 
-.receipt-body a, .spending-detail a { color: var(--accent); }
+.receipt-body a, .spending-detail a { color: var(--red); }
 table.data tbody th, table.data tfoot th { white-space: nowrap; }
 @media (max-width: 600px) {
   table.data { font-size: 0.875rem; }
@@ -356,7 +354,8 @@ table.data tbody th, table.data tfoot th { white-space: nowrap; }
 /* A caption inside a horizontally scrolling table was clipped mid-word, because
    it takes the table's full width. Pinning it to the left edge keeps it readable
    however far the table is scrolled. */
-table.data > caption { position: sticky; left: 0; max-width: 100vw; }
+.table-wrap { container-type: inline-size; }
+table.data > caption { position: sticky; left: 0; width: 100cqw; }
 
 /* Toggle state was conveyed by colour alone, which forced-colors overrides, so
    high-contrast users could not tell which toggles were on. Add a non-colour cue. */
@@ -431,88 +430,77 @@ table.data > caption { position: sticky; left: 0; max-width: 100vw; }
 .spark-hero .spark-foot { font-size: 0.9375rem; }
 .spark-hero .spark-foot strong { font-size: 1.25rem; }
 @media (max-width: 600px) {
-  .spark-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.85rem; }
+  .spark-grid { grid-template-columns: 1fr; gap: 0.85rem; }
   .spark-card { padding: 0.7rem 0.75rem 0.6rem; }
   .spark-card figcaption { font-size: 0.6875rem; letter-spacing: 0.05em; }
   .spark-foot { font-size: 0.75rem; }
 }
 
-
-/* ── Rates Mate additions ── */
-.input-row.first { margin-bottom: 1rem; }
-.input-row .select-light, .field-row input[type="text"] { border: 2px solid var(--black); background: #fff; min-height: 48px; }
-.field-row input[type="text"] { width: 100%; font: inherit; font-size: 1rem; padding: 0.5rem 0.75rem; border-radius: 0; color: var(--black); }
-.field-row .field-help { font-size: 0.875rem; font-weight: 400; line-height: 1.5; margin: 0 0 0.75rem; }
-.field-row label.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; text-transform: none; letter-spacing: 0; font-size: 0.9375rem; color: var(--black); margin: 0.4rem 0 0; }
-.check input { width: 22px; height: 22px; accent-color: var(--black); flex: none; }
-.field-row .gap { margin-top: 0.75rem; }
-.deduction-toggles { grid-template-columns: repeat(3, 1fr) !important; }
-.toggle-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.input-card .input-note { margin: 0 0 1rem; }
-.reg-section { margin-top: 1.5rem; }
-.sum-rows { font-family: Helvetica, Arial, sans-serif; font-size: 0.875rem; margin-top: 1rem; }
-.small-note { font-family: Helvetica, Arial, sans-serif; font-weight: 400; font-size: 0.8125rem; color: var(--mid); margin: 0.6rem 0; line-height: 1.5; }
-.bar { display: block; height: 6px; background: var(--black); margin-top: 0.3rem; min-width: 1px; }
-.council-list { columns: 2; column-gap: 1.5rem; list-style: none; padding: 0 !important; }
-.council-list li { break-inside: avoid; }
-.council-list a { display: flex; align-items: center; min-height: 44px; }
-table.data tbody th { white-space: normal; }
-@media (max-width: 480px) { .council-list { columns: 1; } }
-.toggle-btn { letter-spacing: 0.02em; padding: 0.5rem 0.25rem; overflow-wrap: normal; }
-.subtitle { text-wrap: balance; }
-@media (max-width: 600px) { .subtitle { letter-spacing: 0.1em; font-size: 0.8125rem; } }
-
-/* ── History charts ── */
-.chart { margin: 1.25rem 0 1rem; padding: 1rem 1.25rem 0.9rem; border: 2px solid var(--black); background: var(--paper); }
-.chart figcaption { font-size: 0.9375rem; font-weight: 700; line-height: 1.35; margin-bottom: 1.1rem; }
-.plot { position: relative; height: 230px; margin: 0 0.9rem 2rem 3.4rem; }
-.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.plot path, .plot polyline { fill: none; vector-effect: non-scaling-stroke; }
-.plot .grid { stroke: #d6d0c1; stroke-width: 1; }
-.plot .axis { stroke: var(--black); stroke-width: 1.5; }
-.plot .area { fill: var(--accent); opacity: 0.12; }
-.plot polyline { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
-.plot i { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--accent); }
-.yt, .xt { position: absolute; font-size: 0.8125rem; line-height: 1; color: var(--mid); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.yt { right: calc(100% + 0.5rem); transform: translateY(-50%); }
-.xt { top: calc(100% + 0.65rem); transform: translateX(-50%); }
-.axis-note { font-size: 0.8125rem; color: var(--mid); line-height: 1.4; margin: 0 0 0.6rem !important; }
-@media (max-width: 600px) { .chart { padding: 0.9rem 0.8rem 0.8rem; } .plot { height: 200px; } }
-
-/* ── Audit fixes ── */
-/* Amber on cream is too faint for a focus ring. */
-summary:focus-visible { outline-color: var(--black); }
-/* Large text: let rows wrap instead of pushing the page sideways. */
-/* Sized to keep the two-word name on one line at every width. */
-.site-title { font-size: min(7rem, 11vw); white-space: nowrap; letter-spacing: 0.06em; }
-#receipt { overflow-wrap: anywhere; }
-@media (max-width: 360px) { .receipt-title { letter-spacing: 0.08em; } }
-.input-row, .section-label-row, .receipt-total, .ded-row, .debt-row, .spark-foot { flex-wrap: wrap; }
-.input-row input { flex: 1 1 6rem; }
-.select-dark, .period-select { min-width: 0; max-width: 100%; }
-.deduction-toggles { grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr)) !important; }
-.spending-name { flex: 1 1 0; }
-.spending-row > summary > .spending-name > span, .spending-name { overflow-wrap: anywhere; }
-.footer-grid { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); }
-/* Captions wrap at the visible width even when the table scrolls. */
-.table-wrap { container-type: inline-size; }
-table.data > caption { display: block; width: 100cqw; }
-table.data th a, table.data td a { padding: 0.65rem 0.6rem; margin: -0.65rem -0.6rem; }
-@media (max-width: 600px) {
-  table.dense th:first-child { position: sticky; left: 0; max-width: 8.5rem; background: var(--cream); z-index: 1; }
-  table.dense thead th:first-child { background: var(--black); }
+/* ----- sparkline axes -----
+   Labels are HTML rather than SVG <text>: the SVG scales with its card, so
+   in-SVG text would render around 6px at the mobile grid's card width.
+   .spark-y uses space-between to pin its two figures to the top and bottom of
+   the SVG box, which is exactly where the data maximum and minimum sit (the
+   plot has no inset). */
+.spark-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.4rem;
+  row-gap: 0.2rem;
 }
-/* A tall form scrolls on its own beside the receipt, so its button stays reachable. */
-@media (min-width: 1080px) { .calc-layout.has-receipt .input-card { max-height: calc(100vh - 3rem); overflow-y: auto; } }
+.spark-y {
+  grid-column: 1; grid-row: 1;
+  display: flex; flex-direction: column; justify-content: space-between;
+  align-items: flex-end;
+}
+.spark-plot .spark { grid-column: 2; grid-row: 1; }
+.spark-x {
+  grid-column: 2; grid-row: 2;
+  display: flex; justify-content: space-between;
+}
+.spark-y, .spark-x {
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: #5a564c;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.spark-hero .spark-y, .spark-hero .spark-x { font-size: 0.75rem; }
+.spark-foot { gap: 0.6rem; font-variant-numeric: tabular-nums; }
+.spark-foot span { white-space: nowrap; }
 
+/* .prose p would otherwise add a paragraph's margin under every chart card. */
+.spark-card .spark-foot { margin: 0.4rem 0 0; }
+
+/* The large chart labels every year, each centred on its own data point. */
+.spark-hero .spark-plot { padding-right: 0.75rem; }   /* room for the last year label */
+.spark-x.is-all { position: relative; height: 1em; }
+.spark-x.is-all span { position: absolute; top: 0; transform: translateX(-50%); }
+@media (max-width: 600px) { .spark-x.is-all span:nth-child(even) { display: none; } }
+
+.ded-row > span:last-child, .debt-row > span:last-child { white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .spending-row::after { height: 0; background: none; border-top: 2px solid CanvasText; }
+}
+
+/* ── Print: dark ink on white, without the form, footer or buttons ── */
 @media print {
-  .site-header, .site-footer, .input-card, .skip-link, .share-toast, .btn-link, .period-select, .spending-chev, #receipt::before, #receipt::after { display: none !important; }
-  body, main, .panel, #receipt { background: #fff; }
-  main { display: block; padding: 0; }
+  body, main, .panel, .input-card, #receipt, .answer-box, .debt-block, table.data thead th, .spark-card { background: #fff !important; color: #000 !important; }
+  .answer-box strong, .debt-title, .debt-row.highlight { color: #000 !important; }
+  .answer-box, .debt-block { border: 1px solid #000; }
+  table.data thead th { border-bottom: 2px solid #000; }
+  .site-header, .site-footer, .btn-link, .breadcrumb, .link-grid, .skip-link, .share-toast, .calc-layout.has-receipt .input-card { display: none !important; }
   .calc-layout.has-receipt { display: block; }
-  #receipt, .panel { border: 0; margin: 0 auto; }
-  .debt-block, .answer-box, table.data thead th { background: #fff; color: #000; border: 1px solid #000; }
-  .debt-title, .debt-row.highlight, .answer-box strong { color: #000; }
-  .spending-row, .deduction-block, .debt-block { break-inside: avoid; }
-  .spending-row > summary { min-height: 0; }
+  #receipt, .panel { border: 0; max-width: none; }
+  .table-wrap { overflow: visible; }
+  table.data tr, .spark-card, .spending-row { break-inside: avoid; }
 }
+
+.receipt-independent { font-size: 0.8125rem; line-height: 1.45; color: var(--mid); font-weight: 400; margin: 0.6rem auto 0; max-width: 40ch; }
+.receipt-income { font-size: 1rem; font-weight: 700; margin-top: 0.7rem; }
+.footer-legal { max-width: 720px; margin: 1.5rem auto 0; font-size: 0.8125rem; line-height: 1.5; color: #c9c4b6; font-weight: 400; }
+.row-note { display: block; font-size: 0.8125rem; color: var(--mid); }
+/* Column headings wrap between words, never inside one. */
+table.data thead th { overflow-wrap: normal; }

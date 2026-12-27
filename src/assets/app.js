@@ -8,7 +8,8 @@
   var PER = { '1': 'Annual', '4': 'Quarterly', '12': 'Monthly', '26': 'Fortnightly', '52': 'Weekly' };
   var on = { reg: false, water: false, rebate: false };
   var annual = { council: 0, reg: 0, water: 0 };
-  var liveTimer = null;
+  var liveTimer = null, typeTimer = null;
+  var example = false;                                // true while the receipt shows the $4,000 example
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function council() { return D.byId[$('council').value]; }
@@ -42,7 +43,7 @@
     $('reg-label').textContent = regs ? 'Regional rates for the year' + (regs.length < 2 ? ' (' + D.byId[regs[0]].name + ')' : '') : 'Regional rates for the year';
     setToggle('water', !!w);
     $('reg-amount').value = ''; $('water-amount').value = '';     // the last council's amounts don't apply here
-    $('water-note').textContent = w ? w.note : 'Turn this on only if your council rates don’t cover water. The receipt will then leave it out of the split. If only your metered use is billed separately, leave it off.';
+    $('water-note').textContent = w ? w.note + (w.enter ? ' ' + w.enter : '') : 'Turn this on only if your council rates don’t cover water. The receipt will then leave it out of the split. If only your metered use is billed separately, leave it off.';
     var n = $('council-note');
     n.hidden = !c || !!regs;
     n.textContent = c && !regs ? c.name + ' does the regional council’s job too, so there is no separate regional rate.' : '';
@@ -66,13 +67,14 @@
       sum.appendChild(name); sum.appendChild(fig); det.appendChild(sum);
       var box = el('div', 'spending-detail');
       box.appendChild(el('p', 'detail-description', r.cat.detail));
-      box.appendChild(el('p', 'detail-share', D.pct(r.pct) + ' of ' + (drop ? 'the rates left once water is taken out' : 'the council’s rates') + ' in ' + D.META.dataYear + ' (' + D.big(r.m) + ').'));
+      box.appendChild(el('p', 'detail-share', D.pct(r.pct) + ' of the council’s ' + D.META.dataYear + ' rates' + (drop ? ', not counting water' : '') + ' (' + D.big(r.m) + ').'));
       if (r.subs.length > 1) {
         var t = el('table', 'subcategory-table'), b = el('tbody'), sp = D.split(parts[i], r.subs.map(function (x) { return x.m; }));
         r.subs.forEach(function (x, j) { var tr = el('tr'), th = el('th', '', x.name); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', '', D.fmt(sp[j]))); b.appendChild(tr); });
         t.appendChild(b); box.appendChild(t);
       }
       var k = costLine(c, r); if (k) box.appendChild(el('p', 'detail-share', k));
+      var nt = D.notes(c); if (nt && nt.cats[r.id]) box.appendChild(el('p', 'detail-share', nt.cats[r.id]));
       var p = el('p', 'detail-share'), a = el('a', '', 'Compare councils on this');
       a.href = 'spending/' + r.cat.slug + '/' + IX; p.appendChild(a); box.appendChild(p);
       det.appendChild(box); host.appendChild(det);
@@ -80,12 +82,17 @@
     return s;
   }
 
-  /* What the service cost the council to run, from all its income, not only rates. */
+  /* Day-to-day cost of the service, from all the council's income, not only rates. */
   function costLine(c, r) {
     var tot = r.cost[4];
     if (c.id === 'auckland' || tot <= 0) return '';       // Auckland Transport's costs sit in a separate entity
-    var f = function (i) { return Math.round(r.cost[i] / tot * 100) + '%'; };
-    return 'Running it cost ' + D.big(tot) + ' from all income: staff ' + f(0) + ', contractors and supplies ' + f(1) + ', wear and tear ' + f(2) + ', interest ' + f(3) + '.';
+    var names = ['staff', 'contractors and supplies', 'depreciation', 'interest'], used = 0;
+    var parts = names.map(function (n, i) { var v = Math.round(r.cost[i] / tot * 100); used += v; return v > 0 ? n + ' ' + v + '%' : ''; });
+    if (100 - used > 1) parts.push('grants and other ' + (100 - used) + '%');
+    parts = parts.filter(Boolean);
+    var note = D.notes(c), more = r.m > tot * 1.2 && !(note && note.cats[r.id]);
+    return 'Running it cost ' + D.big(tot) + ', paid from rates, fees, subsidies and other income' + (parts.length ? ': ' + parts.join(', ') : '') + '.' +
+      (more ? ' More rates were recorded here than that, so some may have paid for assets, debt or other services.' : '');
   }
 
   function text(id, v) { $(id).textContent = v; }
@@ -93,8 +100,8 @@
   function render(speak) {
     var c = council(), div = per(), label = PER[div], f = D.fmt;
     var drop = dropWater(c), amt = Math.round(annual.council / div * 100) / 100;
-    text('receipt-org', c.name);
-    text('debt-total', D.big(c.debt)); text('debt-interest', D.big(c.interest));
+    text('receipt-org', c.name + ': ' + D.fmt(annual.council).replace('.00', '') + ' a year' + (example ? ' (example)' : ''));
+    text('debt-total', D.debtOk(c) ? D.big(c.debt) : 'Not clear in the data'); text('debt-interest', D.big(c.interest));
     $('debt-share-row').style.display = c.id === 'auckland' ? 'none' : 'flex';   // Auckland Transport's income is reported separately
     text('debt-share', Math.round(D.total(c) / c.income * 100) + '%');
     var s = rowsInto($('spending-rows'), c, amt, drop);
@@ -116,7 +123,7 @@
     }
     var tot = Math.round((amt + regAmt) * 100) / 100;
     text('period-total-label', label.toUpperCase() + ' RATES'); text('total-rates', f(tot));
-    text('gst-line', 'Includes ' + f(D.gstIn(tot)) + ' GST, which goes to central government.');
+    text('gst-line', 'Includes ' + f(D.gstIn(tot)) + ' GST.');
 
     $('water-block').hidden = !on.water;
     if (on.water) {
@@ -162,6 +169,7 @@
     $('council').removeAttribute('aria-invalid');
     var typed = $('rates').value.trim(), n = $('rates-note');
     annual.council = readAmounts();
+    example = !annual.council;
     if (!annual.council) {
       annual.council = 4000; $('rates').value = '4,000'; $('rates-period').value = '1';
       n.hidden = false;
@@ -184,10 +192,11 @@
   }
   /* Once a receipt is up, any later change redraws it. A cleared or unusable amount keeps the last good one. */
   function refresh() {
+    if (shown() && !council()) { $('receipt').hidden = true; $('calc-layout').classList.remove('has-receipt'); return; }
     if (!shown() || !council()) return;
     var v = readAmounts(), n = $('rates-note'), typed = $('rates').value.trim() !== '';
     if (v) annual.council = v;
-    n.hidden = !!v || !typed;
+    n.hidden = !example && (!!v || !typed);
     if (!v && typed) n.textContent = 'That doesn’t look like an amount, so the receipt still shows ' + D.fmt(annual.council) + ' a year.';
     render(true);
   }
@@ -198,11 +207,13 @@
     b.addEventListener('click', function () { setToggle(b.dataset.key, !on[b.dataset.key]); refresh(); });
   });
   ['rates', 'reg-amount', 'water-amount', 'rb-income'].forEach(function (id) {
-    $(id).addEventListener('input', refresh);
-    $(id).addEventListener('blur', function () { var n = money(this.value); if (n) this.value = n.toLocaleString('en-NZ', { maximumFractionDigits: 2 }); });
+    /* Wait for a pause in typing, so half-typed amounts don't flash warnings. */
+    $(id).addEventListener('input', function () { if (id === 'rates') example = false; clearTimeout(typeTimer); typeTimer = setTimeout(refresh, 350); });
+    $(id).addEventListener('blur', function () { var n = money(this.value); if (n) this.value = n.toLocaleString('en-NZ', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); });
   });
   ['rates-period', 'reg-council', 'rb-deps', 'rb-gold'].forEach(function (id) { $(id).addEventListener('change', refresh); });
   $('receipt-period').addEventListener('change', function () { render(true); });
   window.addEventListener('hashchange', fromHash);
+  document.querySelector('.generate-btn').disabled = false;
   onCouncil(); fromHash();
 })();

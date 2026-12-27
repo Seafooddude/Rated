@@ -21,6 +21,14 @@ Leave Cloudflare Web Analytics off, or update the privacy page, which says there
 - In the first week of July it opens an issue listing the two things to check by hand: rebate amounts, and councils moving water off the rates bill.
 - About once a month it saves the date of its last check. That shows on the methodology page, and also counts as activity: GitHub switches off scheduled jobs in public repositories after 60 days without any.
 
+## Design
+
+`src/assets/style.css` is Taxed's stylesheet with two ids renamed. When Taxed's design changes, copy its file over and rename `#income` to `#rates` and `#total-tax` to `#total-rates`. Anything Rates Mate adds is in `extra.css`.
+
+## After a new year of figures
+
+`NOTES` in `src/assets/rates.js` explains odd figures for Hamilton and Hastings. Each note hides itself once the year changes, so check whether it still applies and update it.
+
 ## If the download fails
 
 Download the "Local authority financial statistics" zip from Stats NZ's "CSV files for download" page, put it in `data/` and commit it. The site updates and removes the file.

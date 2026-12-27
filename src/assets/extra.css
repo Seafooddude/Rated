@@ -1,5 +1,11 @@
 /* Rates Mate – only what Taxed has no equivalent for. Loaded after style.css, using its colours and sizes. */
 
+/* Rates Mate's one colour difference: blue where Taxed is red. The variables keep Taxed's names. */
+:root { --red: #1d4f91; --red-bright: #9cc4ff; }
+.site-header::before { background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(90,150,230,0.09) 60px, rgba(90,150,230,0.09) 61px); }
+.generate-btn:hover, .btn-link:hover { background: #163d70; }
+.prose a:hover { color: #163d70; }
+
 /* The two-word name, sized to stay on one line. */
 .site-title { font-size: min(7.5rem, 10.6vw); white-space: nowrap; }
 .subtitle { text-wrap: balance; }

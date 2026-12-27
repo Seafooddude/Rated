@@ -23,7 +23,7 @@ Leave Cloudflare Web Analytics off, or update the privacy page, which says there
 
 ## Design
 
-`src/assets/style.css` is Taxed's stylesheet with two ids renamed. When Taxed's design changes, copy its file over and rename `#income` to `#rates` and `#total-tax` to `#total-rates`. Anything Rates Mate adds is in `extra.css`.
+`src/assets/style.css` is Taxed's stylesheet with two ids renamed. When Taxed's design changes, copy its file over and rename `#income` to `#rates` and `#total-tax` to `#total-rates`. Anything Rates Mate adds is in `extra.css`, including the blue that replaces Taxed's red.
 
 ## After a new year of figures
 
